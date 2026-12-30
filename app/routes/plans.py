@@ -1,4 +1,3 @@
-from contextlib import closing
 from typing import Literal
 
 import core
@@ -203,10 +202,6 @@ def choose_steps(pid: int, body: Steps):
 
 
 @router.delete("/api/plans/{pid}")
-def discard(pid: int):
-    plans.need_status(pid, "draft")
-    with closing(core.db()) as con:
-        if not plans.drop_draft(con, pid):
-            raise ValueError(tr("plans.only_draft_plans_can_discarded"))
-        con.commit()
+def delete(pid: int, was: Literal["draft", "applied", "undone"] = "draft"):
+    plans.delete_plan(pid, was)
     return {"ok": True}

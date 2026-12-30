@@ -4,6 +4,10 @@ All notable changes to NAS Tidy are listed here. The format is based on [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Plans: delete applied and undone plans from the list.
+
 ## [1.2.0] - 2026-12-30
 
 ### Added

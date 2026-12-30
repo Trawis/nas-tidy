@@ -334,6 +334,17 @@ def drop_draft(con, pid):
     return True
 
 
+def delete_plan(pid, was):
+    with closing(db()) as con:
+        if was == "draft":
+            done = drop_draft(con, pid)
+        else:
+            done = con.execute("UPDATE plans SET status='deleted' WHERE id=? AND status=?", (pid, was)).rowcount
+        con.commit()
+    if not done:
+        raise ValueError(tr("plans.plan_changed_another_window_reload_page", id=pid))
+
+
 REPLACEABLE = {"organize", "rename", "jd-create", "jd-file", "ai", "afs", "cleanup", "media"}
 
 
@@ -427,8 +438,8 @@ def _folder_in_use(name):
         r[0]
         for r in con.execute(
             "SELECT DISTINCT dir FROM files UNION SELECT src FROM ops JOIN plans p ON p.id=plan_id "
-            "WHERE p.status IN ('draft','applied') UNION SELECT dst FROM ops JOIN plans p "
-            "ON p.id=plan_id WHERE p.status IN ('draft','applied')"
+            "WHERE p.status IN ('draft','applied','deleted') UNION SELECT dst FROM ops JOIN plans p "
+            "ON p.id=plan_id WHERE p.status IN ('draft','applied','deleted')"
         )
         if r[0]
     ]
@@ -460,7 +471,7 @@ def _has_entries(rel):
 def _removed_before(con, fhash):
     r = con.execute(
         "SELECT MAX(o.plan_id) FROM ops o JOIN plans p ON p.id=o.plan_id WHERE o.fhash=? "
-        "AND o.op='move' AND o.status='done' AND p.status='applied'",
+        "AND o.op='move' AND o.status='done' AND p.status IN ('applied','deleted')",
         (fhash,),
     ).fetchone()
     return r[0]

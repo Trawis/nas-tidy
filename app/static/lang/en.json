@@ -858,6 +858,11 @@
     },
     "discard_plan": "Discard plan #{id} ({title})?",
     "plan_discarded": "Plan #{id} discarded",
+    "delete": "Delete",
+    "delete_plan": "Delete plan #{id} ({title})?",
+    "files_stay_no_undo": "Files stay where they are · No undo afterwards",
+    "plan_deleted": "Plan #{id} deleted",
+    "newer_plan_deleted": "plan #{id} moved it later and is deleted",
     "folder_excluded_settings": "excluded folder",
     "rest": "{plan} · rest of #{id}",
     "new_place_system_folder": "target in a system folder",
@@ -1002,7 +1007,6 @@
     "nas_tidy_restarted_while": "Restarted while creating the plan",
     "creating_plan": "Creating a plan…",
     "plan_doesnt_exist_any_more": "Plan not found",
-    "only_draft_plans_can_discarded": "Only drafts can be discarded",
     "changes_need_write_access": {
       "one": "{n} change without write access",
       "other": "{n} changes without write access"

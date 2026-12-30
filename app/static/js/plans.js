@@ -248,7 +248,8 @@ async function planDetail(id) {
     <span class="actions">` +
     `<a class="button" href="/api/plans/${p.id}/csv" download>${tr("plans.save_csv")}</a>${p.status === "draft" ? `<button class="danger" id="pDiscard" data-job>${tr("plans.discard")}</button><button class="primary" id="pApply" data-job>${tr("plans.apply")}</button>` : ""}
     ${rest ? `<button id="pRetry" data-job>${tr("plans.try_rest_again")}</button>` : ""}
-    ${(p.status === "applied" && p.counts.done) || cut ? `<button id="pUndo" data-job>${tr("plans.undo")}</button>` : ""}` +
+    ${(p.status === "applied" && p.counts.done) || cut ? `<button id="pUndo" data-job>${tr("plans.undo")}</button>` : ""}
+    ${["applied", "undone"].includes(p.status) ? `<button class="danger" id="pDelete" data-job>${tr("plans.delete")}</button>` : ""}` +
     `</span>` +
     `</div>
     ${p.stale ? `<p class="callout-line">${tr("plans.files_changed_since_plan", { n: p.stale })}</p>` : ""}
@@ -369,14 +370,19 @@ async function planDetail(id) {
         (pvClose(), startJob(`/api/plans/${p.id}/undo`));
     });
   b("pRetry") && act(b("pRetry"), async () => planMade(await makePlan(`/api/plans/${p.id}/retry`)));
-  b("pDiscard") &&
-    (b("pDiscard").onclick = () =>
+  const gone = b("pDiscard") || b("pDelete");
+  gone &&
+    (gone.onclick = () =>
       guard(async () => {
-        if (!(await ask(tr("plans.discard_plan", { id: p.id, title: p.title }), tr("plans.discard")))) return;
+        const about = { id: p.id, title: p.title },
+          text = draft
+            ? tr("plans.discard_plan", about)
+            : tr("plans.delete_plan", about) + (p.status === "applied" ? "\n" + tr("plans.files_stay_no_undo") : "");
+        if (!(await ask(text, draft ? tr("plans.discard") : tr("plans.delete")))) return;
         try {
-          await api(`/api/plans/${p.id}`, { method: "DELETE" });
+          await api(`/api/plans/${p.id}?was=${p.status}`, { method: "DELETE" });
           state.selPlan = null;
-          toast(tr("plans.plan_discarded", { id: p.id }));
+          toast(draft ? tr("plans.plan_discarded", about) : tr("plans.plan_deleted", about));
         } finally {
           await load();
           drafts();

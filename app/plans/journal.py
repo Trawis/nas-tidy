@@ -208,10 +208,10 @@ def forget_old_steps():
 
 
 _BY_ANOTHER = """SELECT 1 FROM ops o JOIN plans p ON p.id=o.plan_id WHERE o.dst=:dst AND o.plan_id!=:me AND o.op='move'
-    AND o.status='done' AND p.status='applied' AND p.applied>
+    AND o.status='done' AND p.status IN ('applied','deleted') AND p.applied>
         (SELECT CASE status WHEN 'undoing' THEN applied ELSE created END FROM plans WHERE id=:me)
     AND NOT EXISTS (SELECT 1 FROM ops n JOIN plans q ON q.id=n.plan_id WHERE n.src=:dst AND n.op='move' AND n.status='done'
-        AND q.status='applied' AND q.applied>=p.applied) LIMIT 1"""
+        AND q.status IN ('applied','deleted') AND q.applied>=p.applied) LIMIT 1"""
 
 
 def _recover(con):
@@ -561,12 +561,13 @@ class _Undo:
         self.newer = {
             place: r["id"]
             for r in con.execute(
-                "SELECT o.src, o.dst, p.id FROM ops o JOIN plans p ON p.id=o.plan_id WHERE p.status='applied' AND "
+                "SELECT o.src, o.dst, p.id FROM ops o JOIN plans p ON p.id=o.plan_id WHERE p.status IN ('applied','deleted') AND "
                 "p.applied>? AND o.op='move' AND o.status='done' ORDER BY p.applied",
                 (self.applied,),
             )
             for place in (r["src"], r["dst"])
         }
+        self.deleted = {r[0] for r in con.execute("SELECT id FROM plans WHERE status='deleted'")}
         self.newer_in = (
             {d: pid for p, pid in self.newer.items() for d in _parents(p)}
             if any(o["op"] == "mkdir" for o in ops)
@@ -574,6 +575,8 @@ class _Undo:
         )
 
     def first(self, plan):
+        if plan in self.deleted:
+            return tr("plans.newer_plan_deleted", id=plan)
         self.blocked.add(plan)
         return tr("plans.undo_plan_first", id=plan)
 
