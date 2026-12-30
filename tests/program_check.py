@@ -111,6 +111,8 @@ def use(files, url):
     version = re.search(r'"(.+)"', (HERE / "app/version.py").read_text())[1]
     assert call("GET", "/api/status")["version"] == version
     assert b"<title>" in call("GET", "/") and b"import" in call("GET", "/static/js/app.js")
+    with urllib.request.urlopen(url + "/static/js/app.js", timeout=60) as page:
+        assert page.headers["cache-control"] == "no-cache" and page.headers["etag"], "an update needs new pages"
     before = names()
     job("/api/scan")
     job("/api/dupes/find")

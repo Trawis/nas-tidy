@@ -4,6 +4,19 @@ All notable changes to NAS Tidy are listed here. The format is based on [Keep a 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
+### Added
+
+- **Settings → Updates:** check now, release notes, install a new version, go back to the previous one. For the Linux and Windows programs, with a login.
+- Automatic installation of updates, off unless turned on.
+- How often to check for updates: daily, weekly, monthly or never.
+- Updates for a Linux service whose program belongs to root: `--install-updater`, see [Linux service](docs/linux-service.md).
+
+### Changed
+
+- Docker and source installations show how to update them.
+
 ## [1.0.0] - 2026-12-30
 
 First release.
@@ -22,5 +35,6 @@ First release.
 - For NAS systems with Docker (Intel/AMD and ARM), Windows, Linux and macOS.
 - A link next to the version when a newer one is available. Off: **Settings → Updates**.
 
-[Unreleased]: https://github.com/Trawis/nas-tidy/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Trawis/nas-tidy/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Trawis/nas-tidy/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Trawis/nas-tidy/releases/tag/v1.0.0

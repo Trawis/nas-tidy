@@ -34,7 +34,7 @@
     <button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>{{common.settings}}</span></button>
     <button data-tab="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5v.1"/></svg><span>{{common.help}}</span></button>
   </nav>
-  <div class="side-foot"><span><span class="version"></span> <a class="update hidden" href="https://github.com/Trawis/nas-tidy/releases/latest" target="_blank" rel="noopener noreferrer"></a></span><button class="logout hidden">{{common.log_out}}</button></div>
+  <div class="side-foot"><span><span class="version"></span> <a class="update hidden" href="#settings"></a></span><button class="logout hidden">{{common.log_out}}</button></div>
 </aside>
 
 <main id="main" tabindex="-1">
@@ -357,8 +357,16 @@
     <label class="check"><input type="checkbox" id="setPreview"> {{settings.preview_files_nas_tidy}}</label>
   </div>
   <div class="panel">
-    <h2>{{settings.updates}} <span class="muted small version"></span> <a class="update hidden" href="https://github.com/Trawis/nas-tidy/releases/latest" target="_blank" rel="noopener noreferrer"></a></h2>
-    <label class="check"><input type="checkbox" id="setUpdates"> {{settings.check_updates}}</label>
+    <h2 class="row between">{{settings.updates}} <button id="updCheck">{{updates.check_now}}</button></h2>
+    <div id="updRows" class="list"></div>
+    <p id="updProblem" class="muted small"></p>
+    <details id="updNotes" class="hidden"><summary>{{updates.release_notes}}</summary>
+      <pre class="log" tabindex="0" aria-label="{{updates.release_notes}}"></pre>
+      <a target="_blank" rel="noopener noreferrer">GitHub</a></details>
+    <label>{{settings.check_updates}} <select id="setUpdates">
+      <option value="0">{{settings.never}}</option><option value="1">{{settings.daily}}</option>
+      <option value="7">{{settings.weekly}}</option><option value="30">{{settings.monthly}}</option></select></label>
+    <label class="check"><input type="checkbox" id="setAuto"> {{updates.automatic}}</label>
   </div>
   <div class="panel">
     <h2 class="row between">{{settings.folder_access}} <button id="accessCheck">{{common.check}}</button></h2>

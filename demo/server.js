@@ -122,6 +122,43 @@ const demo = (() => {
     400,
   );
   const FILMS = [
+    ...[
+      [
+        ["www.site.com - The.Shawshank.Redemption.1994.BRRip.XviD.AC3-GRP.avi"],
+        "The Shawshank Redemption",
+        ["The Shawshank Redemption", "The Shawshank Redemption", 1994, "tt0111161"],
+      ],
+      [
+        ["the godfather part ii (1974) [720p] {x264}.mp4"],
+        "The godfather part ii",
+        ["The Godfather Part II", "The Godfather Part II", 1974, "tt0071562"],
+      ],
+      [
+        ["Pulp_Fiction_1994_DVDRip_CD1.avi", "Pulp_Fiction_1994_DVDRip_CD2.avi"],
+        "Pulp Fiction",
+        ["Pulp Fiction", "Pulp Fiction", 1994, "tt0110912"],
+      ],
+      [
+        [
+          "LOTR/Lord.of.the.Rings.The.Return.of.the.King.2003.EXTENDED.1080p.BluRay.x265-GRP.mkv",
+          "LOTR/Lord.of.the.Rings.The.Return.of.the.King.2003.EXTENDED.1080p.BluRay.x265-GRP.en.srt",
+        ],
+        "Lord of the Rings The Return of the King",
+        ["The Lord of the Rings: The Return of the King", "The Lord of the Rings: The Return of the King", 2003, "tt0167260"],
+      ],
+      [
+        ["spirited.away.2001.jpn.eng.sub.720p.mkv"],
+        "Spirited away",
+        ["Spirited Away", "Sen to Chihiro no kamikakushi", 2001, "tt0245429"],
+      ],
+      [["Amelie.2001.FRENCH.DVDRip.XviD.avi"], "Amelie", ["Amélie", "Le Fabuleux Destin d'Amélie Poulain", 2001, "tt0211915"]],
+      [["ALIEN (1979) DIRECTORS CUT.mkv"], "ALIEN", ["Alien", "Alien", 1979, "tt0078748"]],
+      [
+        ["Blade.Runner.2049.2017.2160p.WEB-DL.DDP5.1.mkv"],
+        "Blade Runner 2049",
+        ["Blade Runner 2049", "Blade Runner 2049", 2017, "tt1856101"],
+      ],
+    ].map(([files, title, m]) => [files, title, m[2], [m], "High", ""]),
     [
       ["The.Matrix.1999.1080p.BluRay.x264-GRP/matrix.mkv", "The.Matrix.1999.1080p.BluRay.x264-GRP/subtitles.en.srt"],
       "The Matrix",
@@ -152,8 +189,35 @@ const demo = (() => {
     ],
     [["Inception (2010)/Inception (2010).mkv"], "Inception", 2010, [["Inception", "Inception", 2010, "tt1375666"]], "High", ""],
     [["Holiday Italy 2019.mp4"], "Holiday Italy", 2019, [], "Low", "Not found"],
+    [["movie (1).mp4"], "Movie", null, [], "Low", "Not found"],
   ];
   const SHOWS = [
+    ...[
+      [
+        ["The.Office.US.S02E01.720p.mkv", "the office us s02e02 HDTV.avi"],
+        "The Office US",
+        ["The Office (US)", "The Office", 2005, "tt0386676", "73244"],
+      ],
+      [
+        ["Sherlock/sherlock_1x01_A_Study_in_Pink.avi", "Sherlock/Sherlock.S01E02.mkv", "Sherlock/Sherlock.S01E02.srt"],
+        "Sherlock",
+        ["Sherlock", "Sherlock", 2010, "tt1475582", "176941"],
+      ],
+      [
+        [
+          "Game of Thrones/S1/got.s01e01.mkv",
+          "Game of Thrones/S1/got.s01e02.PROPER.mkv",
+          "Game of Thrones/Season 02/Game.of.Thrones.S02E01-02.1080p.mkv",
+        ],
+        "Game of Thrones",
+        ["Game of Thrones", "Game of Thrones", 2011, "tt0944947", "121361"],
+      ],
+      [
+        ["Planet Earth/Planet.Earth.01.From.Pole.to.Pole.mkv", "Planet Earth/Planet.Earth.02.Mountains.mkv"],
+        "Planet Earth",
+        ["Planet Earth", "Planet Earth", 2006, "tt0795176", "79257"],
+      ],
+    ].map(([files, title, m]) => [files, title, null, [m], "High", ""]),
     [
       [
         "Breaking Bad/Season 1/Episode 01.avi",
@@ -268,6 +332,38 @@ const demo = (() => {
     add(`photo/${y}/Thumbs.db`, int(20, 900) * KB, 900);
     add(`photo/${y}/.DS_Store`, 6 * KB, 600);
   }
+  const mess = (folder, names) =>
+    names.split("|").forEach(n => {
+      const [path, k] = n.split("=");
+      add(`${folder}/${path}`, (+k || int(60, 2800)) * KB, int(20, 1400));
+    });
+  mess(
+    "homes/anna/Drive/Unsorted",
+    "scan0001.pdf|scan0002.pdf|scan0003.pdf|Scan_20230512_0001 (2).pdf|FINAL_final_v3 - Copy.docx|New Document (4).docx|untitled.docx|asdf.txt=3|invoice__2023__03.PDF|Re_ Fwd_ Rental contract signed.pdf|download (3).pdf|Résumé_ANNA_2024-NEW.docx|Copy of Address list.xlsx|dentist bill 3.2.2024.pdf|kitchen   quote - Copy (2).pdf|taxes 2022 REAL ONE.pdf|Müller_Rechnung_März 2023.pdf|water bill 05-2023 PAID.pdf|electricity.pdf.pdf|fw_ concert tickets.pdf|Screenshot 2024-03-11 at 09.14.22.png|WhatsApp Image 2024-01-06 at 18.22.10.jpeg|backup.tar.gz=88000|notes.txt=2|notes (old).txt=2|IMG_4471 - Copy.jpg",
+  );
+  mess(
+    "homes/mark/Downloads",
+    "setup (1).exe=48000|setup (2).exe=52000|asdfgh.zip=31000|IMG_9912.HEIC|statement-march.pdf|e-ticket_7731920.pdf|manual_EN_DE_FR.pdf|New folder/New folder (2)/recipe pancakes.docx|New folder/New folder (2)/todo.txt=1|New folder/unknown.pdf|Unconfirmed 48213.crdownload=410000|song.mp3=7400|song (1).mp3=6900",
+  );
+  mess(
+    "homes/mark/Desktop",
+    "stuff/cv_mark_OLD.doc|stuff/cv_mark_new2.docx|stuff/wifi.txt=1|print this!!.pdf|New Text Document.txt=1",
+  );
+  const PHONE = "homes/mark/Drive/Backup old phone/DCIM";
+  mess(
+    PHONE,
+    "100APPLE/IMG_0001.JPG|100APPLE/IMG_0002.JPG|100APPLE/IMG_0003.MOV=64000|100APPLE/IMG_0003.AAE=2|Screenshots/Screenshot_20210704-101500.png",
+  );
+  for (let i = 0; i < 12; i++) {
+    const p = ph[i * 11 + 5];
+    copy(p, `${PHONE}/Camera/${split(p)[1]}`, 900);
+  }
+  copy("homes/anna/Drive/Documents/Employment contract.docx", "homes/mark/Desktop/stuff/Employment contract (3).docx", 300);
+  copy("homes/anna/Drive/Documents/Manual oven.docx", "homes/anna/Drive/Unsorted/USB stick/Manual oven - Copy.docx", 1000);
+  copy("homes/anna/Drive/Documents/Thesis.pdf", "homes/anna/Drive/Unsorted/USB stick/thesis_FINAL.pdf", 1000);
+  copy("homes/mark/Downloads/setup (1).exe", "homes/anna/Drive/Unsorted/USB stick/setup.exe", 1000);
+  for (const n of ["photo/2021/._IMG_0001.jpg", "photo/2022/desktop.ini", "homes/anna/Drive/Unsorted/USB stick/.Trashes.tmp"])
+    add(n, 4 * KB, 700);
   add("homes/anna/Drive/Documents/~$ployment contract.docx", 162, 200);
   add("homes/mark/Downloads/movie.mkv.crdownload", 1.3 * GB, 250);
   [
@@ -275,6 +371,8 @@ const demo = (() => {
     "homes/anna/Drive/Old projects/Sketches",
     "homes/anna/Drive/Old projects",
     "video/To edit",
+    "homes/mark/Downloads/New folder (3)",
+    "homes/mark/Desktop/New folder",
     "music/New folder",
   ].forEach(d => dirs.add(d));
 
@@ -296,7 +394,7 @@ const demo = (() => {
       jd_base: "homes/anna/Drive",
       quarantine: [Q],
       preview: false,
-      updates: true,
+      updates: "1",
     };
   let loginHint = true,
     password = "",
@@ -834,7 +932,7 @@ const demo = (() => {
   const epOf = p => {
     const n = split(p)[1],
       d = plain(split(p)[0]),
-      sx = n.match(/s(\d\d)e(\d\d)(?:e(\d\d))?/i) || n.match(/(\d)x(\d\d)/),
+      sx = n.match(/s(\d\d)e(\d\d)(?:-?e?(\d\d)(?!\d))?/i) || n.match(/(\d)x(\d\d)/),
       t = n.match(/\dx\d\d - (.+)\.\w+$/);
     if (sx) return { s: +sx[1], e: [+sx[2], ...(sx[3] ? [+sx[3]] : [])], t: t ? t[1] : "" };
     return { s: +(d.match(/season (\d+)/) || [0, 1])[1], e: [+n.match(/(\d+)(?=\.| )/)[1]], t: "" };
@@ -849,6 +947,10 @@ const demo = (() => {
     if (!m || !md.id) return "";
     const [k, v] = m[4] && md.id === "tvdb" ? ["tvdb", m[4]] : ["imdb", m[3]];
     return md.id_style === "plex" ? ` {${k}-${v}}` : ` [${k}id-${v}]`;
+  };
+  const partOf = n => {
+    const cd = n.match(/[ ._]cd(\d)/i);
+    return cd ? ` - cd${cd[1]}` : /\.extended\./i.test(n) ? " - Extended" : /directors cut/i.test(n) ? " - Director's Cut" : "";
   };
   const ending = n => n.match(/(\.(en|de|fr|es|hr|sr))?\.\w+$/)[0];
   const episodeName = (r, p) => {
@@ -911,8 +1013,6 @@ const demo = (() => {
     Dexter: Array(8).fill(12),
     Friends: [24, 24, 25],
     "Attack on Titan": [25, 12],
-    "Creme Brulee": [40, 42],
-    "Shadows over Berlin": [10, 10],
   };
   const missing = r => {
     const n = AIRED[r.title];
@@ -1136,11 +1236,25 @@ const demo = (() => {
       if ("jd_base" in b) set.jd_base = folder(b.jd_base);
       if (b.setup) setupDone = b.setup === "done";
       if ("preview" in b) set.preview = b.preview === "1";
-      if ("updates" in b) set.updates = b.updates === "1";
+      if ("updates" in b) set.updates = b.updates;
+      if (b.auto_update === "1") fail(tr("updates.with_docker"));
       if (b.login_hint) loginHint = false;
       note("Settings changed");
       return settings();
     },
+    "GET /api/updates": () => ({
+      installed: DEMO_VERSION,
+      latest: DEMO_VERSION,
+      notes: "",
+      page: "https://github.com/Trawis/nas-tidy/releases/latest",
+      checked: Date.now() / 1000,
+      newer: "",
+      method: "docker",
+      problem: tr("updates.with_docker"),
+      previous: "",
+      result: {},
+    }),
+    "POST /api/updates/check": () => R["GET /api/updates"](),
     "GET /api/login/settings": () => ({
       on: !!password,
       password: !!password,
@@ -1176,7 +1290,7 @@ const demo = (() => {
         video: "Made-up file. The app plays the video",
         audio: "Made-up file. The app plays the song",
         other: /srt$/.test(n)
-          ? "1\n00:00:01,000 --> 00:00:03,500\nDobar dan.\n\n2\n00:00:04,000 --> 00:00:06,000\nDobar dan, izvolite."
+          ? "1\n00:00:01,000 --> 00:00:03,500\nGood morning.\n\n2\n00:00:04,000 --> 00:00:06,000\nGood morning, come in."
           : "",
       }[k];
       return text ? { type: "text", text, ...about } : { type: "", ...about };
@@ -1549,9 +1663,13 @@ const demo = (() => {
         const root = `${to || MEDIA[md.kind][0]}/${nameOf(r)}${tagOf(r)}`;
         for (const p of r.fs) {
           if (md.kind === "movie")
-            x.move(disk.get(p), `${root}/${md.keep_names ? split(p)[1] : nameOf(r) + tagOf(r) + ending(split(p)[1])}`, {
-              skip: true,
-            });
+            x.move(
+              disk.get(p),
+              `${root}/${md.keep_names ? split(p)[1] : nameOf(r) + tagOf(r) + partOf(split(p)[1]) + ending(split(p)[1])}`,
+              {
+                skip: true,
+              },
+            );
           else {
             const [s, n] = episodeName(r, p);
             x.move(disk.get(p), `${root}/Season ${pad(s)}/${n}`, { skip: true });

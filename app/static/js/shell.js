@@ -110,9 +110,19 @@ export async function poll() {
     state.lastJobRunning = j.running;
     lastFinished = j.finished;
     state.appStatus = s;
+    const update = state.lastJob === "update";
+    state.lastJob = j.name;
+    if (state.version && s.version !== state.version) {
+      if (state.mine) return location.reload();
+      if ($("#notebar").classList.contains("hidden"))
+        bar(tr("updates.is_running", { version: s.version }), tr("updates.reload"), () => location.reload());
+    } else state.version = s.version;
     if (ended) {
       if (j.name === "plan");
-      else if (saw && !j.finished) toast(tr("app.nas_tidy_restarted_while"), true);
+      else if (saw && !j.finished && update) {
+        const { result: r } = await api("/api/updates");
+        toast(r.error || tr("updates.is_running", { version: s.version }), !!r.error);
+      } else if (saw && !j.finished) toast(tr("app.nas_tidy_restarted_while"), true);
       else if (saw) toast(j.error ? sentence(j.error) : j.message, !!j.error, j.warn);
       await jobEnded(j.name);
     }
@@ -144,6 +154,7 @@ async function jobEnded(name) {
   state.mine = false;
   drafts();
   if (name === "plan" && t !== "plans") return;
+  if (t === "settings") return load();
   if (
     ["overview", "plans", "ai", "media", "setup"].includes(t) ||
     (["dupes", "space"].includes(t) && (!state.dirty || (own && ["duplicates", "similar"].includes(name))))

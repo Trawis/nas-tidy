@@ -44,7 +44,9 @@ Synology: instead of the last command, Container Manager → Project → Create.
 - **Linux:** `chmod +x nas-tidy-linux`, then `./nas-tidy-linux ~/Documents`
 - **macOS, or Python 3.11+:** `sh start.sh ~/Documents`
 
-`--add` adds a folder, `--lan` opens it to your network.
+`--add` adds a folder, `--lan` opens it to your network. As a service: [Linux service](docs/linux-service.md)
+
+**Update:** Settings → Updates → Update now. It needs a login and can also run by itself. With `start.sh`: download the new source code
 
 Its `config` folder: `%LOCALAPPDATA%\NAS Tidy`, `~/Library/Application Support/NAS Tidy` or `~/.local/share/nas-tidy`.
 
@@ -70,7 +72,7 @@ Files are not moved into or out of a cloud.
 - Leave out folders of photo apps, Radarr, Sonarr and torrents: they lose track of moved files
 - Don't open the port to the internet, use a VPN
 - Without a login, everyone in your network can move files
-- Once a day the app asks GitHub for the newest version. Off: **Settings → Updates**
+- The app asks GitHub for the newest version, once a day unless you change that in **Settings → Updates**. It installs nothing unless you say so
 - Restore: copy a file from `config/backup` to `config/restore.db`, restart, scan
 
 ## License

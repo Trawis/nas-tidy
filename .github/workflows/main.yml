@@ -88,6 +88,13 @@ jobs:
           grep -q "image: $IMAGE:latest" files/docker-compose.yml
           awk -v v="## [$VERSION]" 'index($0, "## [") == 1 { on = index($0, v) == 1; next } /^\[/ { on = 0 } on' CHANGELOG.md > notes.md
       - run: python3 tests/program_check.py files/nas-tidy-linux
+      - name: Update to a made-up newer version
+        run: |
+          sed -i 's/".*"/"9999.0.0"/' app/version.py
+          docker run --rm -v "$PWD:/src" -w /src quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1 sh build.sh
+          git checkout app/version.py
+          python3 tests/update_check.py files/nas-tidy-linux dist/nas-tidy
+          sudo python3 tests/update_check.py files/nas-tidy-linux dist/nas-tidy --service
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -110,6 +117,16 @@ jobs:
           pipx install "$(grep ^uv requirements-build.txt)"
           sh build.sh
       - run: python tests/program_check.py dist/nas-tidy.exe
+      - name: Update to a made-up newer version
+        shell: bash
+        run: |
+          mkdir files
+          mv dist/nas-tidy.exe files/
+          sed -i 's/".*"/"9999.0.0"/' app/version.py
+          sh build.sh
+          git checkout app/version.py
+          python tests/update_check.py files/nas-tidy.exe dist/nas-tidy.exe
+          mv files/nas-tidy.exe dist/
       - shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
