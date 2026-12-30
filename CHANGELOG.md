@@ -8,6 +8,10 @@ All notable changes to NAS Tidy are listed here. The format is based on [Keep a 
 
 - Plans: delete applied and undone plans from the list.
 
+### Fixed
+
+- Phone: the page no longer scrolls under the open menu.
+
 ## [1.2.0] - 2026-12-30
 
 ### Added
