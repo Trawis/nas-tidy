@@ -13,6 +13,7 @@ import time
 from contextlib import closing
 
 import storage
+import updater
 from i18n import tr
 from names import nfc, same_key
 from storage import paths
@@ -215,6 +216,14 @@ def init_db():
             notice = tr("scan.no_database_found_restore", file=os.path.basename(old[-1]))
         con = db()
         os.chmod(DBPATH, 0o600)
+        if con.execute("PRAGMA user_version").fetchone()[0] > SCHEMA and (copy := updater.to_restore(CONFIG)):
+            con.close()
+            for name in ("login.json", "folders.json", "rclone.conf"):
+                if copy.with_name(name).is_file():
+                    shutil.copy2(copy.with_name(name), os.path.join(CONFIG, name))
+            _put_in_place(copy, "newer", tr("updates.settings_as_before"))
+            con = db()
+            os.chmod(DBPATH, 0o600)
         if con.execute("PRAGMA user_version").fetchone()[0] > SCHEMA:
             raise SystemExit(f"{DBPATH} was made by a newer version of NAS Tidy. Install that one.")
         con.execute(f"PRAGMA user_version={SCHEMA}")

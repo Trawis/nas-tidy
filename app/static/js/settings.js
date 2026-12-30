@@ -4,6 +4,7 @@ import { act, fillIn, guard, need, setQName, toast } from "./ui.js";
 import { poll } from "./shell.js";
 import { known, loadSettings, settings, takeSettings, unsure } from "./store.js";
 import { setPreview } from "./preview.js";
+import { showUpdates } from "./updates.js";
 
 loaders.settings = async () => {
   const typed = settings && [
@@ -11,7 +12,7 @@ loaders.settings = async () => {
     $("#setQName").value !== setShown[1] && $("#setQName").value,
     ...setShown,
   ];
-  await Promise.all([loadSettings(), api("/api/login/settings").then(showLogin)]);
+  await Promise.all([loadSettings(), api("/api/login/settings").then(showLogin), api("/api/updates").then(showUpdates)]);
   showSettings();
   if (typed && typed[0] !== false) [$("#setExclude").value, setShown[0]] = [typed[0], typed[2]];
   if (typed && typed[1] !== false) [$("#setQName").value, setShown[1]] = [typed[1], typed[3]];
@@ -32,6 +33,7 @@ function showSettings() {
   setQName(settings.quarantine[0]);
   $("#setPreview").checked = settings.preview;
   $("#setUpdates").checked = settings.updates;
+  $("#setAuto").checked = settings.auto_update;
   $("#setLanguageBox").classList.toggle("hidden", settings.languages.length < 2);
   $("#setLanguage").innerHTML = settings.languages
     .map(code => `<option value="${esc(code)}">${esc(new Intl.DisplayNames([code], { type: "language" }).of(code))}</option>`)
@@ -93,16 +95,6 @@ $("#setPreview").onchange = e =>
       throw err;
     }
     toast(e.target.checked ? tr("settings.preview") : tr("settings.preview_off"));
-  });
-$("#setUpdates").onchange = e =>
-  guard(async () => {
-    try {
-      takeSettings(await api("/api/settings", { method: "PUT", body: { updates: e.target.checked ? "1" : "0" } }));
-    } catch (err) {
-      e.target.checked = !e.target.checked;
-      throw err;
-    }
-    toast(tr("common.saved"));
   });
 let loginNow;
 function showLogin(c) {
@@ -166,6 +158,7 @@ const needNow = field => field("current") && need(field("current"), tr("settings
 async function loginSave(method, path, field, body, done) {
   needNow(field);
   showLogin(await api("/api/login/" + path, { method, body: { ...body, current: field("current")?.value } }));
+  api("/api/updates").then(showUpdates);
   toast(done);
   poll();
 }

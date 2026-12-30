@@ -10,6 +10,7 @@ cd app && DATA_ROOT=/tmp/data CONFIG_DIR=/tmp/config uvicorn main:app --port 876
 | Tests (clouds need `rclone`) | `python3 -m pytest -q tests` |
 | Random plans with power cuts | `python3 tests/random_plans.py 1` |
 | The app from scan to undo | `python3 tests/program_check.py sh start.sh` |
+| Updates with two real programs, the second one newer | `python3 tests/update_check.py OLD NEW`, as a systemd service: `sudo python3 tests/update_check.py OLD NEW --service` |
 | Style | `ruff check .`, `ruff format .`, `npx prettier@3.10.3 --write .` |
 
 ## Must stay true
@@ -22,6 +23,10 @@ cd app && DATA_ROOT=/tmp/data CONFIG_DIR=/tmp/config uvicorn main:app --port 876
 - A failed listing is not an empty folder
 - Only configured rclone names, never connection strings
 - One process per config folder, SQLite 3.51.3 or later, uvicorn with `--no-proxy-headers`
+- An update is a job, so no file action runs next to it. The old version comes back if the new one doesn't answer
+- The updater that runs as root takes only the words `update` and `rollback` from the app
+- Before a program is replaced, everything it still needs must be loaded: PyInstaller reads modules from that file
+- A new format of the database, `login.json` or `folders.json` needs a higher `SCHEMA` in `app/core.py`
 - Nothing from TMDB goes to the AI. IMDb only through its data files. Credit lines stay word for word
 
 ## Release

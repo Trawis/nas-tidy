@@ -1137,10 +1137,24 @@ const demo = (() => {
       if (b.setup) setupDone = b.setup === "done";
       if ("preview" in b) set.preview = b.preview === "1";
       if ("updates" in b) set.updates = b.updates === "1";
+      if (b.auto_update === "1") fail(tr("updates.with_docker"));
       if (b.login_hint) loginHint = false;
       note("Settings changed");
       return settings();
     },
+    "GET /api/updates": () => ({
+      installed: DEMO_VERSION,
+      latest: DEMO_VERSION,
+      notes: "",
+      page: "https://github.com/Trawis/nas-tidy/releases/latest",
+      checked: Date.now() / 1000,
+      newer: "",
+      method: "docker",
+      problem: tr("updates.with_docker"),
+      previous: "",
+      result: {},
+    }),
+    "POST /api/updates/check": () => R["GET /api/updates"](),
     "GET /api/login/settings": () => ({
       on: !!password,
       password: !!password,
@@ -1176,7 +1190,7 @@ const demo = (() => {
         video: "Made-up file. The app plays the video",
         audio: "Made-up file. The app plays the song",
         other: /srt$/.test(n)
-          ? "1\n00:00:01,000 --> 00:00:03,500\nDobar dan.\n\n2\n00:00:04,000 --> 00:00:06,000\nDobar dan, izvolite."
+          ? "1\n00:00:01,000 --> 00:00:03,500\nGood morning.\n\n2\n00:00:04,000 --> 00:00:06,000\nGood morning, come in."
           : "",
       }[k];
       return text ? { type: "text", text, ...about } : { type: "", ...about };

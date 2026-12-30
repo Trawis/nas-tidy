@@ -11,6 +11,7 @@ import shutil
 import signal
 import socket
 import sqlite3
+import subprocess
 import sys
 import threading
 import urllib.parse
@@ -134,7 +135,7 @@ def dropped(text):
 
 
 def ask_folders():
-    example, folders = "C:\\Users\\Ana\\Documents" if sys.platform == "win32" else "~/Documents", []
+    example, folders = "C:\\Users\\you\\Documents" if sys.platform == "win32" else "~/Documents", []
     if not (sys.stdin and sys.stdin.isatty()):
         stop(f"Add the folders you want to tidy to the command, for example: {example}")
     while True:
@@ -231,8 +232,13 @@ def main():
     ap.add_argument("--lan", action="store_true", help="open to the network")
     ap.add_argument("--ai", choices=list(cli_ai.PROGRAMS), help="only let NAS Tidy on a NAS use this AI program")
     ap.add_argument("--no-browser", action="store_true", help="don't open the page")
+    ap.add_argument("--install-updater", metavar="SERVICE", help="let a systemd service update itself (with sudo)")
+    ap.add_argument("--remove-updater", action="store_true", help="undo --install-updater (with sudo)")
+    ap.add_argument("--run-updater", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--version", action="version", version=f"NAS Tidy {VERSION}")
     a = ap.parse_args()
+    if a.install_updater or a.remove_updater or a.run_updater:
+        return update_service(a)
     a.port = a.port if a.port is not None else 8766 if a.ai else 8765
     if not 0 <= a.port < 65536:
         stop(f"There is no port {a.port}. Use a number up to 65535.")
@@ -243,6 +249,20 @@ def main():
         start(a)
     except CantUse as e:
         stop(str(e))
+
+
+def update_service(a):
+    import updater
+
+    try:
+        if a.run_updater:
+            updater.serve_request()
+        elif a.remove_updater:
+            updater.remove()
+        else:
+            updater.install(a.install_updater)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        stop(getattr(e, "stderr", None) or str(e))
 
 
 def lock_config(cfg, a):
@@ -261,7 +281,7 @@ def lock_config(cfg, a):
                 if full
                 else f"Can't use the folder {cfg}, where NAS Tidy keeps its database: {getattr(e, 'strerror', None) or e}"
             )
-        url = (cfg / "url.txt").read_text() if (cfg / "url.txt").exists() else ""
+        url = (cfg / "url.txt").read_text().partition("\n")[0] if (cfg / "url.txt").exists() else ""
         if not url:
             stop("NAS Tidy is starting already in another window.")
         if not a.no_browser:
@@ -307,7 +327,11 @@ def start(a):
     for name, path in shares.items():
         print(f"  {name}: {path}" + ("" if name in clouds or os.path.isdir(path) else "  (not connected)"))
     threading.Thread(target=lambda: [storage.connected(n) for n in clouds], daemon=True).start()
-    (cfg / "url.txt").write_text(url)
+    import updater
+    import updates
+
+    for folder in [cfg, updater.INBOX] if updater.connected() else [cfg]:
+        updater.write(folder / "url.txt", f"{url}\n{VERSION}")
     if a.lan:
         import auth
 
@@ -324,7 +348,13 @@ def start(a):
         uvicorn.Config(app, log_level="warning", server_header=False, proxy_headers=False, timeout_graceful_shutdown=3)
     )
     server.handle_exit = lambda *_: setattr(server, "should_exit", True)
+    updates.begin(server.handle_exit)
     server.run(sockets=[sock])
+    if updates.ready:
+        _lock.close()
+        if "NAS_TIDY_SUPERVISED" in os.environ:
+            sys.exit(updater.AGAIN)
+        sys.exit(updater.supervise(cfg, [*sys.argv[1:], *([] if a.no_browser else ["--no-browser"])]))
 
 
 if __name__ == "__main__":

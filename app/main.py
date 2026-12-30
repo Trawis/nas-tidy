@@ -19,6 +19,7 @@ from i18n import tr
 from routes import ai as ai_routes
 from routes import common, files, login, media, settings
 from routes import plans as plan_routes
+from routes import updates as update_routes
 from storage import paths
 
 app = FastAPI(title="NAS Tidy", openapi_url=None)
@@ -39,7 +40,7 @@ except sqlite3.OperationalError as e:
 core.log.info("NAS Tidy %s started", core.VERSION)
 
 app.middleware("http")(auth.check)
-for part in (common, login, files, settings, plan_routes, media, ai_routes):
+for part in (common, login, files, settings, update_routes, plan_routes, media, ai_routes):
     app.include_router(part.router)
 
 
