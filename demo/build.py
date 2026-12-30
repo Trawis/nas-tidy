@@ -12,7 +12,7 @@ import i18n
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = os.path.join(HERE, "..", "app", "")
-OUT = os.path.join(HERE, "..", "dist", "demo", "index.html")
+OUT = os.path.join(HERE, "..", "dist", "demo", "demo.html")
 src = open(A + "defaults.py", encoding="utf-8").read()
 grab = lambda n: re.search(n + r' = """(.*?)"""', src, re.S)[1]
 kinds = ast.literal_eval(re.search(r"KIND_EXT = (\{.*?\n\})", open(A + "core.py", encoding="utf-8").read(), re.S)[1])
@@ -78,7 +78,7 @@ html = html.replace("/static/tmdb.svg", logo)
 html = rep(
     html,
     "<title>NAS Tidy</title>",
-    '<title>NAS Tidy demo</title>\n<meta name="claude:search" content="Clickable demo of NAS Tidy, an app that finds duplicate files, shows what takes space, sorts and renames files, and names movies and shows for media servers, on a NAS, computer or cloud. Uses made-up files: scan, find duplicates, make a plan, apply it and undo it. Similar to a duplicate finder and disk space analyzer with a sidebar and light and dark looks.">',
+    "<title>NAS Tidy demo</title>",
 )
 html = rep(
     html,

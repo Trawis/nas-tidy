@@ -4,7 +4,7 @@ Finds duplicates and large files, sorts, renames, and names movies and shows. Fo
 
 [![Duplicates](docs/duplicates.png)](https://trawis.github.io/nas-tidy/)
 
-**[Open the demo](https://trawis.github.io/nas-tidy/)** (made-up files, nothing to install) · [Manual](docs/manual.md)
+**[Open the demo](https://trawis.github.io/nas-tidy/)** (made-up files, nothing to install) · [Manual](https://trawis.github.io/nas-tidy/#manual) · [Algorithms](https://trawis.github.io/nas-tidy/#algorithms)
 
 - Nothing is deleted: removed files go to `_to_delete`
 - Every change is a plan: preview, apply, undo
