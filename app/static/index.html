@@ -161,7 +161,13 @@
       <button id="orgAdd">{{organize.add_file_extension}}</button>
     </div>
     <p class="hint"><span id="orgExample"></span></p>
-    <label class="check"><input type="checkbox" id="orgRec"> {{organize.include_subfolders_albums_will}}</label>
+    <label>{{organize.existing_subfolders}} <select id="orgSub">
+      <option value="leave">{{organize.leave_as_is}}</option>
+      <option value="whole">{{organize.move_whole}}</option>
+      <option value="path">{{organize.keep_path}}</option>
+      <option value="split">{{organize.split_up}}</option>
+    </select></label>
+    <p class="hint"><span id="orgSubExample"></span></p>
     <div class="form-actions"><button id="orgReset">{{common.reset}}</button><span class="grow"></span><button id="orgPlan" class="primary" data-job>{{common.create_plan}}</button></div>
   </div>
 </section>
@@ -258,7 +264,8 @@
       <div class="panel form">
         <h2>{{johnny.sort_documents_into_folders}}</h2>
         <label>{{common.folder_sort}} <input id="jdScope" class="folder" placeholder="{{common.example_documents_inbox}}"></label>
-        <label class="check"><input type="checkbox" id="jdRec"> {{johnny.include_subfolders_sorted_folders}}</label>
+        <fieldset id="jdFolders" class="plain hidden"><legend>{{johnny.by_folder}}</legend><div id="jdFolderList" class="places scroll"></div></fieldset>
+        <label class="check"><input type="checkbox" id="jdRec"> {{johnny.split_other_folders}}</label>
         <details><summary>{{johnny.edit_keywords}}</summary><div id="jdWords" class="words scroll"></div></details>
         <div class="form-actions"><span class="grow"></span><button id="jdFile" class="primary" data-job>{{johnny.create_plan_sort}}</button></div>
       </div>

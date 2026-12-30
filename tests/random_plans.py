@@ -157,7 +157,10 @@ while time.time() < end and len(done) < 40:
     try:
         if k == 0:
             r = plans.plan_organize(
-                rnd.choice("AB"), rnd.choice("AB"), "document -> " + rnd.choice(["{parent}", "École", "x"]) + "\n* -> y"
+                rnd.choice("AB"),
+                rnd.choice("AB"),
+                "document -> " + rnd.choice(["{parent}", "École", "x"]) + "\n* -> y",
+                rnd.choice(["leave", "whole", "path", "split"]),
             )
         elif k == 1:
             r = plans.plan_rename(rnd.choice("AB"), rnd.choice(["{name}", "{parent} {name}", "{date} {name}"]))

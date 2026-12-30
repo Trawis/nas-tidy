@@ -68,10 +68,12 @@ class Builder:
         self.readonly = 0
         self._last = {}
         self._isdir = {}
-        self._excluded = excludes()
+        self.excluded = excludes()
         self.went = {}
         self.mains = {}
         self.notes = {}
+        self.renamed = 0
+        self.split = set()
 
     def isdir(self, rel):
         if rel not in self._isdir:
@@ -108,7 +110,7 @@ class Builder:
                 tr("common.not_connected", folder=top_of(folder))
                 if not connected(folder)
                 else excluded_text()
-                if is_excluded(folder, self._excluded)
+                if is_excluded(folder, self.excluded)
                 else None
             )
         return self._access[folder]
@@ -141,6 +143,12 @@ class Builder:
 
     def _free(self, dst, src=None):
         return same_key(dst) not in self.taken and not collides(dst, src, self.listings)
+
+    def collides(self, dst):
+        return collides(dst, None, self.listings)
+
+    def folder_problem(self, src, dst):
+        return self._new_dir_problem(dst) or self._no_access(src) or self._no_access(dst)
 
     def _progress(self):
         self.seen += 1
@@ -199,6 +207,7 @@ class Builder:
                     dst = cand
                     break
                 i += 1
+        self.renamed += nfc(name) != nfc(dst.rpartition("/")[2])
         self.taken.add(same_key(dst))
         self._add("move", src, dst, size, src.rpartition("/")[0], dst.rpartition("/")[0])
         self.went[src] = dst
@@ -234,6 +243,10 @@ class Builder:
         }
         if extra:
             summary.update(extra)
+        if self.split:
+            summary["split"] = len(self.split)
+        if self.renamed and kind in ("organize", "jd-file"):
+            summary["notes"] = [*summary.get("notes", []), tr("plans.files_get_number", n=self.renamed)]
         if self.readonly:
             summary["notes"] = [tr("plans.changes_need_write_access", n=self.readonly), *summary.get("notes", [])]
         if not self.ops:

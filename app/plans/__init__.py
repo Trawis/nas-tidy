@@ -11,6 +11,7 @@ from plans.builder import (  # noqa: F401
 )
 from plans.johnny import (  # noqa: F401
     jd_check,
+    jd_folders,
     parse_outline,
     plan_jd_create,
     plan_jd_file,

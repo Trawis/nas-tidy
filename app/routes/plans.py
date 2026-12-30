@@ -1,4 +1,5 @@
 from contextlib import closing
+from typing import Literal
 
 import core
 import plans
@@ -37,6 +38,7 @@ class Duplicates(Body):
 
 class Organize(Folder):
     target: str = ""
+    subfolders: Literal["leave", "whole", "path", "split"] = "leave"
     rules: str | None = None
     was: str | None = None
 
@@ -54,6 +56,7 @@ class Outline(Folder):
     base: str = ""
     outline: str = ""
     was: str | None = None
+    folders: dict[str, str] = {}
 
 
 class Steps(Body):
@@ -90,7 +93,7 @@ def organize(body: Organize):
     if rules != now:
         not_changed("rules", body.was, rules)
         core.set_setting("rules", rules)
-    return planning(plans.plan_organize, typed_path(body.scope), typed_path(body.target), rules, body.recursive)
+    return planning(plans.plan_organize, typed_path(body.scope), typed_path(body.target), rules, body.subfolders)
 
 
 @router.post("/api/plans/rename")
@@ -116,7 +119,12 @@ def jd_create(body: Outline):
 @router.post("/api/plans/jd-file")
 def jd_file(body: Outline):
     return planning(
-        plans.plan_jd_file, typed_path(body.base), typed_path(body.scope), _save_outline(body), body.recursive
+        plans.plan_jd_file,
+        typed_path(body.base),
+        typed_path(body.scope),
+        _save_outline(body),
+        body.recursive,
+        body.folders,
     )
 
 
@@ -130,6 +138,11 @@ def _save_outline(body):
         core.set_setting("outline", text)
     core.set_setting("jd_base", typed_path(body.base))
     return text
+
+
+@router.get("/api/jd/folders")
+def jd_folders(scope: str, base: str):
+    return plans.jd_folders(typed_path(base), typed_path(scope), outline())
 
 
 @router.get("/api/jd/check")

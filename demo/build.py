@@ -67,7 +67,7 @@ js = rep(js, 's.setup ? show("setup", true) : route(true);', 'show("setup", true
 js = rep(js, 'window.addEventListener("hashchange", () => route());', "")
 extra = """
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a || a.classList.contains("skip")) return; if (!e.defaultPrevented && loaders[a.hash.slice(1)]) show(a.hash.slice(1)); e.preventDefault(); });
-for (const [i, v] of [["orgScope", "Unsorted"], ["renScope", "Unsorted"], ["jdScope", "Documents"], ["aiScope", "Documents"]]) $("#" + i).value = "homes/anna/Drive/" + v;
+for (const [i, v] of [["orgScope", "Unsorted"], ["renScope", "Unsorted"], ["jdScope", "Unsorted"], ["aiScope", "Documents"]]) $("#" + i).value = "homes/anna/Drive/" + v;
 $("#mdScope").value = "video/Movies"; document.querySelectorAll("[name=mdKind]").forEach(r => r.addEventListener("change", () => $("#mdScope").value = r.value === "movie" ? "video/Movies" : r.value === "show" ? "video/TV Shows" : "video/Anime"));
 $("#demoReset").onclick = () => location.reload();
 """

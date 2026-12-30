@@ -227,6 +227,39 @@ flowchart TD
 
 Code: [`judge`](../app/media/match.py)
 
+## Existing subfolders
+
+Organize with **Move whole**: the folder goes as one piece, or not at all.
+
+```mermaid
+flowchart TD
+  A(["A subfolder"])
+  A --> B
+  B{{"Already in a target folder?"}}
+  B -->|yes| B1["it stays"]
+  B -->|no| C
+  C["Count its files by target folder"]
+  C --> D
+  D{{"One target for two thirds of them?"}}
+  D -->|no| D1["mixed, it stays"]
+  D -->|yes| E
+  E{{"Project, hidden or excluded folder inside?"}}
+  E -->|yes| E1["it stays"]
+  E -->|no| F
+  F{{"Name taken there?"}}
+  F -->|yes| F1["gets a (2)"]
+  F -->|no| G
+  G(["Moves with everything in it"])
+```
+
+| Folder | Files | Result |
+|---|---|---|
+| `Trip` | 40 photos, 1 text | **Photos & Videos/Trip** |
+| `Flat` | 20 photos, 20 documents | stays, mixed |
+| `Website` | software project | stays |
+
+Code: [`move_folder`](../app/plans/whole.py), [`_stays`](../app/plans/whole.py)
+
 ## Johnny.Decimal folders
 
 Best keyword wins, one point per word: “employment contract” 2, “contract” 1.

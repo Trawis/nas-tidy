@@ -45,6 +45,8 @@ loaders.jd = async () => {
   if (!$("#jdOutline").value) jdShow(settings.outline);
   if (!$("#jdBase").value) $("#jdBase").value = settings.jd_base || "";
   await previewJD();
+  jdPlaces = "";
+  await jdFolders();
 };
 $("#jdBase").addEventListener("change", () =>
   api("/api/settings", { method: "PUT", body: { jd_base: $("#jdBase").value.trim() } }).then(takeSettings, () => {}),
@@ -85,6 +87,7 @@ async function jdParse(save) {
     }
   }
   if (d.errors.length) return;
+  if (save) guard(jdFolders);
   const ids = d.nodes.flatMap(a => a.children.flatMap(c => c.children));
   ids.forEach(i => jdWords.set(i.label, i.keywords.join(", ")));
   jdBefore = ids.map(i => i.label);
@@ -99,6 +102,44 @@ async function jdParse(save) {
       )
       .join("") || `<p class="muted">${tr("johnny.only_folders_number_like")}</p>`;
 }
+let jdPlaces = "";
+async function jdFolders() {
+  const scope = $("#jdScope").value.trim(),
+    base = $("#jdBase").value.trim(),
+    now = [scope, base, settings.outline].join("\n");
+  if (now === jdPlaces) return;
+  jdPlaces = now;
+  const list =
+    scope && base
+      ? await api(`/api/jd/folders?scope=${encodeURIComponent(scope)}&base=${encodeURIComponent(base)}`).catch(() => [])
+      : [];
+  if (now !== jdPlaces) return;
+  const was = jdChosen(s => s.value !== s.dataset.first),
+    areas = list.length ? (await api("/api/jd/parse", { method: "POST", body: { outline: settings.outline } })).nodes : [],
+    option = (v, text, on) => `<option value="${esc(v)}" ${v === on ? "selected" : ""}>${esc(text)}</option>`;
+  $("#jdFolders").classList.toggle("hidden", !list.length);
+  $("#jdFolderList").innerHTML = list
+    .map(f => {
+      const to = was[f.path] ?? f.to;
+      return (
+        `<label><span><b>${esc(f.name)}</b> <span class="hint">${tr("common.files_2", { n: f.files })}</span></span>` +
+        `<select data-path="${esc(f.path)}" data-first="${esc(f.to)}">${option("", tr("johnny.stays"), to)}` +
+        areas
+          .flatMap(a => a.children)
+          .map(
+            c =>
+              `<optgroup label="${esc(c.label)}">${c.children.map(i => option(i.code, i.label, to)).join("")}` +
+              `${option(c.code, tr("johnny.own_number", { folder: c.label }), to)}</optgroup>`,
+          )
+          .join("") +
+        `</select></label>`
+      );
+    })
+    .join("");
+}
+const jdChosen = which =>
+  Object.fromEntries([...document.querySelectorAll("#jdFolderList select")].filter(which).map(s => [s.dataset.path, s.value]));
+for (const id of ["#jdScope", "#jdBase"]) $(id).addEventListener("change", () => guard(jdFolders));
 const jdReady = async () => {
   clearTimeout(jdT);
   await previewJD(true);
@@ -122,6 +163,7 @@ act($("#jdFile"), async () => {
       base: $("#jdBase").value.trim(),
       scope: $("#jdScope").value.trim(),
       recursive: $("#jdRec").checked,
+      folders: jdChosen(s => s.value),
       ...text,
     }),
   );
