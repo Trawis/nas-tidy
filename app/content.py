@@ -55,7 +55,7 @@ def tags(path):
         t = TinyTag.get(abspath(path), duration=False)
     except Exception:
         return {}
-    raw = {k: str(getattr(t, k) or "").strip(" \t\r\n\0") for k in ("artist", "albumartist", "album")}
+    raw = {k: str(getattr(t, k) or "")[:500].strip(" \t\r\n\0") for k in ("artist", "albumartist", "album")}
     page = _code_page(raw.values(), path)
     return {
         k: v

@@ -58,7 +58,7 @@ def tops():
 
 
 def places():
-    return {**SHARES, **paths.CLOUDS}
+    return {t: paths.CLOUDS.get(t) or SHARES.get(t) or f"{paths.DATA}/{t}" for t in tops()}
 
 
 def is_open(rel):

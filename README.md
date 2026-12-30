@@ -40,6 +40,8 @@ Synology: instead of the last command, Container Manager → Project → Create.
 
 ## Computer
 
+Download the program, or the source code for `start.sh`, from the [latest release](../../releases/latest).
+
 - **Windows:** `nas-tidy.exe` (not signed: **More info → Run anyway**)
 - **Linux:** `chmod +x nas-tidy-linux`, then `./nas-tidy-linux ~/Documents`
 - **macOS, or Python 3.11+:** `sh start.sh ~/Documents`

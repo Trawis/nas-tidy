@@ -4,6 +4,13 @@ All notable changes to NAS Tidy are listed here. The format is based on [Keep a 
 
 ## [Unreleased]
 
+### Fixed
+
+- A music file with an endless artist name could block the app.
+- Overview: folders in Docker, not only clouds. The number of duplicates says if the search had a minimum size or only some folders.
+- Plans: the total counts only selected changes.
+- Setup continues at the scan after a reload.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added
