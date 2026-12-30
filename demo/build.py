@@ -52,7 +52,7 @@ css = css.replace(
 )
 css += """
 .demo{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:0 0 16px;font-size:13px;color:var(--muted)}.demo button{min-height:28px;padding:2px 10px;font-size:12.5px}
-a.button[href^="/api/"],.foot a,#ai>details.panel:not(#aiSetup),#aiSetup{display:none!important}
+a.button[href^="/api/"],.foot a,#ai>details.panel:not(#aiSetup),#aiSetup,.panel:has(>a[href="/api/backup"]){display:none!important}
 """
 js = rep(js, "await fetch(path, o)", "await demo(path, o)")
 js, n = re.subn(r"const fileUrl = .*?;\n", "const fileUrl = demoPhoto;\n", js)

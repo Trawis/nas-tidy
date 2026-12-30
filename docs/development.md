@@ -2,7 +2,7 @@
 
 ```bash
 pip install -r requirements.txt -r requirements-dev.txt
-cd app && DATA_ROOT=/tmp/data CONFIG_DIR=/tmp/config uvicorn main:app --port 8765
+cd app && DATA_ROOT=/tmp/data CONFIG_DIR=/tmp/config uvicorn main:app --port 8765 --no-proxy-headers
 ```
 
 | Check | Command |

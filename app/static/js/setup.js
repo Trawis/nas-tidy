@@ -48,12 +48,13 @@ $("#setupAgain").onclick = () => {
 };
 loaders.setup = async () => {
   document.body.classList.add("setup");
+  const st = await api("/api/status");
+  if (!setupStep && !setupRows && st.job.running && st.job.name === "scan") setupStep = 3;
   document.querySelectorAll("#setupSteps li").forEach((li, i) => {
     li.className = i < setupStep ? "done" : i === setupStep ? "on" : "";
     i === setupStep ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current");
   });
-  const box = $("#setupBody"),
-    st = await api("/api/status");
+  const box = $("#setupBody");
   $("#stepLogin").classList.toggle("hidden", st.local);
   const foot = (next, back = true) =>
     `<div class="form-actions">${back ? `<button id="suBack">${tr("common.back")}</button>` : ""}<span class="grow"></span>` +

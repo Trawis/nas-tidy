@@ -231,8 +231,8 @@ async function planDetail(id) {
     listed = p.found ?? total;
   const [, cls, label] = planStatus(p);
   const cut = !state.lastJobRunning && ["applying", "undoing"].includes(p.status);
+  const chosen = () => (s.moves ? `${moves(s.moves, p.kind)} · ${fmt(s.bytes)}` : "");
   const chips = [
-    s.moves && `${moves(s.moves, p.kind)} · ${fmt(s.bytes)}`,
     s.folders && tr("plans.new_folders", { n: s.folders }),
     planText({ removed: s.removed }, p.status === "applied"),
     ...Object.entries(p.counts)
@@ -254,7 +254,7 @@ async function planDetail(id) {
     ${p.stale ? `<p class="callout-line">${tr("plans.files_changed_since_plan", { n: p.stale })}</p>` : ""}
     ${cut ? `<p class="callout-line">${tr("plans.plan_interrupted_undo_reverses")}</p>` : ""}
     ${moved ? `<p class="callout-line info">${tr("plans.files", { folders: p.trash.map(f => `<code>${esc(f)}</code>`).join(", ") })} · ${tr("plans.free_space_delete_folders", { n: p.trash.length })}</p>` : ""}
-    <div class="chips">${chips.map(c => `<span class="chip">${esc(c)}</span>`).join("")}` +
+    <div class="chips"><span class="chip ${s.moves ? "" : "hidden"}" id="pMoves">${esc(chosen())}</span>${chips.map(c => `<span class="chip">${esc(c)}</span>`).join("")}` +
     `<span class="chip ${p.counts["left out"] && draft ? "" : "hidden"}" id="pOut"></span></div>
     ${notes.length ? `<ul class="notes">${notes.map(n => `<li>${esc(sentence(n))}</li>`).join("")}</ul>` : ""}${more}
     ${total > 20 ? `<input id="planFind" type="search" aria-label="${tr("plans.find_plan")}" placeholder="${tr("plans.find_plan")}" value="${esc(planFind)}">` : ""}
@@ -273,6 +273,8 @@ async function planDetail(id) {
     const out = p.counts["left out"] || 0;
     $("#pOut").textContent = tr("plans.left_out_2", { n: out });
     $("#pOut").classList.toggle("hidden", !out);
+    $("#pMoves").textContent = chosen();
+    $("#pMoves").classList.toggle("hidden", !s.moves);
     $("#pAll").checked = !out;
     $("#pAll").indeterminate = out > 0 && !!p.counts.pending;
   };
@@ -303,7 +305,13 @@ async function planDetail(id) {
           });
         p.counts = c;
         if (all) return planDetail(id);
-        boxes.forEach(x => x.closest("tr").classList.toggle("off", !e.target.checked));
+        for (const x of boxes) {
+          x.closest("tr").classList.toggle("off", !e.target.checked);
+          const o = p.ops.find(o => o.seq === +x.dataset.seq);
+          if (o.op !== "move") continue;
+          s.moves += e.target.checked ? 1 : -1;
+          s.bytes += e.target.checked ? o.size || 0 : -(o.size || 0);
+        }
         counted();
       });
   b("pMore") &&

@@ -582,6 +582,14 @@ const demo = (() => {
     plans.unshift(p);
     return { plan_id: p.id, kind, summary: s };
   }
+  const selected = p => {
+    const out = p.ops.filter(o => o.op === "move" && o.status === "left out");
+    return {
+      ...p.summary,
+      moves: p.summary.moves - out.length,
+      bytes: p.summary.bytes - out.reduce((n, o) => n + (o.size || 0), 0),
+    };
+  };
   const counts = p => p.ops.reduce((c, o) => ((c[o.status] = (c[o.status] || 0) + 1), c), {});
   const trash = p => {
     const a = p.split("/"),
@@ -1038,7 +1046,7 @@ const demo = (() => {
   };
   const R = {
     "GET /api/status": () => ({
-      shares: { gdrive: "gdrive:" },
+      shares: { homes: "/data/homes", music: "/data/music", photo: "/data/photo", video: "/data/video", gdrive: "gdrive:" },
       docker: true,
       last_scan: scan,
       setup: !scan && !setupDone,
@@ -1685,7 +1693,11 @@ const demo = (() => {
     "GET /api/plans": () =>
       plans
         .filter(p => p.status !== "discarded")
-        .map(({ ops, ...p }) => ({ ...p, counts: p.status === "draft" ? {} : counts({ ops }) })),
+        .map(({ ops, ...p }) => ({
+          ...p,
+          summary: selected({ ...p, ops }),
+          counts: p.status === "draft" ? {} : counts({ ops }),
+        })),
   };
   const M = [
     [
@@ -1737,6 +1749,7 @@ const demo = (() => {
           gone = p.kind === "quarantine" ? p.ops.filter(o => o.op === "move" && o.status === "done") : [];
         return {
           ...p,
+          summary: selected(p),
           trash: [
             ...new Set(gone.map(o => o.dst.slice(0, o.dst.indexOf("/" + o.quarantine + "/") + 1 + o.quarantine.length))),
           ].sort(),

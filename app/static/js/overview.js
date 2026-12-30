@@ -85,6 +85,11 @@ loaders.overview = async () => {
       `<div class="list scroll short">${bad.map(p => `<div class="item"><span class="p"><bdi>${esc(p)}</bdi></span></div>`).join("")}` +
       `</div></details>`
     : "";
+  const search = d.search || { min_size: 1, folders: [] },
+    only = [
+      ...(search.min_size > 1 ? [tr("overview.searched_from", { size: fmt(search.min_size) })] : []),
+      ...search.folders.map(esc),
+    ];
   const junk = sm.kinds.find(k => k.kind === "junk");
   $("#statCards").innerHTML = [
     [num(sm.files), tr("overview.files"), "space"],
@@ -95,7 +100,7 @@ loaders.overview = async () => {
         ? tr("overview.duplicates_not_checked_yet")
         : st.dupes_stopped
           ? tr("overview.duplicates_far")
-          : tr("overview.duplicates"),
+          : [tr("overview.duplicates"), ...only].join(" · "),
       "dupes",
     ],
     [num(junk ? junk.count : 0), tr("overview.junk_files"), "space", "junk"],
@@ -129,7 +134,7 @@ loaders.overview = async () => {
     .closest(".panel")
     .classList.toggle("hidden", next < 0);
   $("#whatNext").classList.toggle("hidden", next >= 0);
-  $("#whatNext div").innerHTML = tasks(st.hashed && !d.groups_total ? ["dupes"] : []);
+  $("#whatNext div").innerHTML = tasks(st.hashed && !d.groups_total && !only.length ? ["dupes"] : []);
   $("#whatNext")
     .querySelectorAll("[data-go]")
     .forEach(b => (b.onclick = () => show(b.dataset.go)));

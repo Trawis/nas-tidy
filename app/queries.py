@@ -275,8 +275,19 @@ def plans():
         counts.setdefault(pid, {})[st] = n
     for d in out:
         d["counts"] = counts.get(d["id"], {})
+    _without_left_out(con, out)
     con.close()
     return out
+
+
+def _without_left_out(con, found):
+    names = {"move": "moves", "rmdir": "removed", "mkdir": "folders"}
+    for d in found:
+        for op, n, size in con.execute(
+            "SELECT op, COUNT(*), SUM(size) FROM ops WHERE plan_id=? AND status='left out' GROUP BY op", (d["id"],)
+        ):
+            d["summary"][names[op]] = d["summary"].get(names[op], n) - n
+            d["summary"]["bytes"] = d["summary"].get("bytes", 0) - (size or 0)
 
 
 def plan_detail(pid, limit=500, offset=0, find=""):
@@ -289,6 +300,7 @@ def plan_detail(pid, limit=500, offset=0, find=""):
         return None
     d = dict(p)
     d["summary"] = json.loads(d["summary"] or "{}")
+    _without_left_out(con, [d])
     d["counts"] = {
         r["status"]: r["n"]
         for r in con.execute("SELECT status, COUNT(*) n FROM ops WHERE plan_id=? GROUP BY status", (pid,))

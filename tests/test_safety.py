@@ -744,3 +744,14 @@ def test_undo_goes_on_after_the_disk_was_pulled_out(tree, monkeypatch):
     assert "usb/Pics/IMG_1.jpg" in files() and "a/IMG_1.jpg" in files() and storage.CUT_OFF in ops(pid)[0]["error"]
     plans.undo_plan(dict(core.JOB), pid)
     assert files() == before and status(pid) == "undone" and not os.path.exists(os.path.join(D, "usb/Pics"))
+
+
+def test_left_out_files_are_not_in_the_total(tree):
+    write("s/a_1.txt", b"12345")
+    write("s/b_1.txt", b"123")
+    scan()
+    pid = plans.plan_rename("s", "{name}")["plan_id"]
+    assert (queries.plan_detail(pid)["summary"]["moves"], queries.plan_detail(pid)["summary"]["bytes"]) == (2, 8)
+    plans.choose_steps(pid, [next(o["seq"] for o in queries.plan_detail(pid)["ops"] if o["src"] == "s/a_1.txt")], False)
+    for summary in (queries.plan_detail(pid)["summary"], queries.plans()[0]["summary"]):
+        assert (summary["moves"], summary["bytes"]) == (1, 3)

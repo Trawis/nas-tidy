@@ -1,6 +1,8 @@
 import io
 import struct
+import time
 
+import content
 import core
 import plans
 import queries
@@ -116,3 +118,11 @@ def test_wrong_endings(tree):
     )
     plans.undo_plan(dict(core.JOB), pid)
     assert files() == before
+
+
+def test_an_endless_artist_is_read_at_once(tree):
+    text = b"\3" + b"A" + b" " * 300_000 + b"x"
+    frame = b"TPE1" + b"".join(bytes([len(text) >> n & 127]) for n in (21, 14, 7, 0)) + b"\0\0" + text
+    write("m/a.mp3", b"ID3\4\0\0" + b"".join(bytes([len(frame) >> n & 127]) for n in (21, 14, 7, 0)) + frame)
+    begin = time.monotonic()
+    assert content.tags("m/a.mp3")["artist"] == "A" and time.monotonic() - begin < 2
