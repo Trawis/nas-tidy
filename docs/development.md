@@ -11,6 +11,7 @@ cd app && DATA_ROOT=/tmp/data CONFIG_DIR=/tmp/config uvicorn main:app --port 876
 | Random plans with power cuts | `python3 tests/random_plans.py 1` |
 | The app from scan to undo | `python3 tests/program_check.py sh start.sh` |
 | Updates with two real programs, the second one newer | `python3 tests/update_check.py OLD NEW`, as a systemd service: `sudo python3 tests/update_check.py OLD NEW --service` |
+| Site with demo, manual and algorithms, in `dist/demo` | `python3 demo/build.py && python3 demo/pages.py` |
 | Style | `ruff check .`, `ruff format .`, `npx prettier@3.10.3 --write .` |
 
 ## Must stay true
@@ -31,4 +32,4 @@ cd app && DATA_ROOT=/tmp/data CONFIG_DIR=/tmp/config uvicorn main:app --port 876
 
 ## Release
 
-A pull request with a new version in `app/version.py` ([SemVer](https://semver.org)) and `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)). The merge builds the programs and the Docker image, and makes the tag and the release. Every merge also updates the demo on GitHub Pages.
+A pull request with a new version in `app/version.py` ([SemVer](https://semver.org)) and `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)). The merge builds the programs and the Docker image, and makes the tag and the release. Every merge also updates the site on GitHub Pages.

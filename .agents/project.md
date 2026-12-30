@@ -21,7 +21,7 @@ Self-hosted app that tidies files on a NAS, a computer or in clouds. FastAPI, SQ
 - Build, version, release: only when asked.
 - GitHub flow: branch `feature/<issue>-<short-name>` from `main` (no issue: `feature/<short-name>`), pull request with a plain imperative title, the user squash-merges, then the branch is deleted. Never push to `main`.
 - New version: SemVer in `app/version.py`, `CHANGELOG.md` as in Keep a Changelog. The merge makes the tag and the GitHub release.
-- What a user sees changes: also update `demo/` (goes to GitHub Pages with the merge) and `docs/manual.md`.
+- What a user sees changes: also update `demo/`, `docs/manual.md` and `docs/algorithms.md`. The merge puts them on GitHub Pages.
 
 ## UI texts
 

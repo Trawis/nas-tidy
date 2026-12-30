@@ -1,12 +1,22 @@
 # Manual
 
-Installation: [README](../README.md), as a Linux service: [linux-service.md](linux-service.md). To try it first: [demo](https://trawis.github.io/nas-tidy/).
+Installation: [README](../README.md), as a Linux service: [linux-service.md](linux-service.md). To try it first: [demo](https://trawis.github.io/nas-tidy/). How it decides: [algorithms](algorithms.md).
 
 ```mermaid
-flowchart LR
-  Scan --> Plan --> Check[Check the list] --> Apply
-  Apply -->|something wrong| Undo
-  Apply -->|all good| Empty[Empty _to_delete yourself]
+flowchart TD
+  A(["Scan"])
+  A --> B
+  B["Plan: a list of changes"]
+  B --> C
+  C{{"All right?"}}
+  C -->|no| C1["deselect or discard"]
+  C -->|yes| D
+  D["Apply"]
+  D --> E
+  E{{"Something wrong?"}}
+  E -->|yes| E1["Undo"]
+  E -->|no| F
+  F(["Empty _to_delete yourself"])
 ```
 
 Never overwrites a file, never moves the last copy.
