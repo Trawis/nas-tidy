@@ -143,7 +143,8 @@ def summary():
     ]
     t = con.execute("SELECT COUNT(*), COALESCE(SUM(size),0) FROM files").fetchone()
     removed = [
-        _trash(con, r[0]) for r in con.execute("SELECT id FROM plans WHERE kind='quarantine' AND status='applied'")
+        _trash(con, r[0])
+        for r in con.execute("SELECT id FROM plans WHERE kind='quarantine' AND status IN ('applied','deleted')")
     ]
     con.close()
     return {
@@ -261,7 +262,7 @@ def browse(text=""):
 def plans():
     con = db()
     out = []
-    for r in con.execute("SELECT * FROM plans WHERE status != 'discarded' ORDER BY id DESC LIMIT 200"):
+    for r in con.execute("SELECT * FROM plans WHERE status NOT IN ('discarded','deleted') ORDER BY id DESC LIMIT 200"):
         d = dict(r)
         d["summary"] = json.loads(d["summary"] or "{}")
         for k in ("skipped_examples", "unmatched_examples"):

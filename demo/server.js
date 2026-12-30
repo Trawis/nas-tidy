@@ -1103,7 +1103,7 @@ const demo = (() => {
         files: a.length,
         bytes: sum(a),
         trash_bytes: plans
-          .filter(p => p.kind === "quarantine" && p.status === "applied")
+          .filter(p => p.kind === "quarantine" && ["applied", "deleted"].includes(p.status))
           .reduce((n, p) => n + sum(p.ops.filter(o => o.status === "done")), 0),
         trash: [...new Set([...disk.values()].filter(f => inQ(f.path)).map(f => f.path.replace(/(_to_delete).*/, "$1")))].sort(),
         kinds: Object.entries(k)
@@ -1783,7 +1783,7 @@ const demo = (() => {
     },
     "GET /api/plans": () =>
       plans
-        .filter(p => p.status !== "discarded")
+        .filter(p => !["discarded", "deleted"].includes(p.status))
         .map(({ ops, ...p }) => ({
           ...p,
           summary: selected({ ...p, ops }),
@@ -1928,6 +1928,10 @@ const demo = (() => {
       /^DELETE \/api\/plans\/(\d+)$/,
       id => {
         const p = plan(id);
+        if (p.status !== "draft") {
+          p.status = "deleted";
+          return { ok: true };
+        }
         p.status = "discarded";
         runs.forEach(r =>
           r.rows.forEach(x => {

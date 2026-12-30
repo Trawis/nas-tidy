@@ -43,7 +43,7 @@ Never overwrites a file, never moves the last copy.
 | Movies & TV | Names for Plex, Jellyfin, Emby, Kodi | Leave out Radarr and Sonarr folders |
 | Johnny.Decimal | Numbered folders, for whole folders and single documents | Saved as you type |
 | AI | Suggests folders and names | You select what you want |
-| Plans | Apply, undo, discard, CSV | Undo newer plans first |
+| Plans | Apply, undo, delete, CSV | Undo newer plans first. A deleted plan can't be undone |
 | Settings | Excluded folders, login, preview, updates, backup, log | |
 
 Preview (the eye next to a file) is off until you turn it on in **Settings**. Not for clouds.

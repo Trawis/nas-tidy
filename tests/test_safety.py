@@ -828,3 +828,43 @@ def test_johnny_decimal_moves_whole_folders(tree):
         "s/Power/1.pdf": "s/10-19 Home/11 Flat/11.02 Bills/Power/1.pdf",
         "s/contract.pdf": "s/10-19 Home/11 Flat/11.01 Papers/contract.pdf",
     }
+
+
+def test_deleted_plan_still_protects_the_last_copy(tree):
+    write("s/a.txt", b"same")
+    write("s/b.txt", b"same")
+    scan()
+    core.find_dupes(dict(core.JOB))
+    first = plans.plan_quarantine(["s/b.txt"], "first")["plan_id"]
+    plans.apply_plan(dict(core.JOB), first)
+    plans.delete_plan(first, "applied")
+    assert not queries.plans()
+    assert ops(plans.plan_quarantine(["s/a.txt"], "last")["plan_id"])[0]["note"]
+    with pytest.raises(RuntimeError):
+        plans.undo_plan(dict(core.JOB), first)
+
+
+def test_undo_never_takes_a_file_of_a_deleted_newer_plan(tree):
+    write("s/one.txt", b"one")
+    write("s/two.txt", b"two")
+    scan()
+    pids = []
+    for src, dst in (("s/one.txt", "s/x.txt"), ("s/x.txt", "s/y.txt"), ("s/two.txt", "s/x.txt")):
+        b = plans.Builder()
+        b.move(src, dst)
+        pids.append(b.save("ai", src)["plan_id"])
+        plans.apply_plan(dict(core.JOB), pids[-1])
+    for pid in pids[1:]:
+        plans.delete_plan(pid, "applied")
+    before = files()
+    plans.undo_plan(dict(core.JOB), pids[0])
+    assert files() == before and status(pids[0]) == "applied"
+
+
+def test_plan_applied_in_another_window_isnt_deleted(tree):
+    write("s/a.pdf")
+    pid = organize("leave")["plan_id"]
+    plans.apply_plan(dict(core.JOB), pid)
+    with pytest.raises(ValueError):
+        plans.delete_plan(pid, "draft")
+    assert status(pid) == "applied"

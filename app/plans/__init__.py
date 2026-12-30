@@ -1,6 +1,6 @@
 from plans.builder import (  # noqa: F401
     Builder,
-    drop_draft,
+    delete_plan,
     excluded_text,
     files_under,
     need_folder,
