@@ -1,0 +1,20 @@
+services:
+  nas-tidy:
+    build: .
+    container_name: nas-tidy
+    restart: unless-stopped
+    ports:
+      - "8765:8765"
+    user: "1026:100"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      TZ: 'Europe/London'
+      # CLOUDS: 'gdrive:, onedrive:Pictures'
+    volumes:
+      - ./config:/config
+      - /volume1/homes:/data/homes
+      - /volume1/photo:/data/photo
+      # - /volume1/Documents:/data/Documents

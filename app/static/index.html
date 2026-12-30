@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="{{language}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{common.nas_tidy}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M8 11a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M12.5 17l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">{{nav.skip_content}}</a>
+<div class="app">
+<aside class="side">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 11a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z"/><path d="M12.5 17l2.5 2.5 4.5-5"/></svg>
+    <span>{{common.nas_tidy}}</span>
+  </div>
+  <button id="menu" aria-expanded="false" aria-controls="tabs">{{nav.menu}}</button>
+  <nav id="tabs" aria-label="{{nav.sections}}">
+    <button data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>{{common.overview}}</span></button>
+    <div class="nav-group">{{common.find}}</div>
+    <button data-tab="dupes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-1.7V5a2 2 0 0 1 2-2h9.3A2 2 0 0 1 16 4"/></svg><span>{{common.duplicates}}</span></button>
+    <button data-tab="space"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3v10z"/><path d="M15 3.3A9 9 0 0 1 20.7 9H15z"/></svg><span>{{common.space}}</span></button>
+    <div class="nav-group">{{nav.tidy_up}}</div>
+    <button data-tab="organize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>{{common.organize}}</span></button>
+    <button data-tab="rename"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>{{common.rename}}</span></button>
+    <button data-tab="media"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 10h5M3 14h5M16 10h5M16 14h5"/></svg><span>{{common.movies_tv}}</span></button>
+    <button data-tab="jd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></svg><span>{{common.johnny_decimal}}</span></button>
+    <button data-tab="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>{{common.ai}}</span></button>
+    <div class="nav-group">{{common.review}}</div>
+    <button data-tab="plans"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg><span>{{common.plans}}</span><span id="draftCount" class="pill hidden" data-tip="{{nav.plans_havent_applied_yet}}"></span></button>
+    <div class="nav-group line" aria-hidden="true"></div>
+    <button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>{{common.settings}}</span></button>
+    <button data-tab="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5v.1"/></svg><span>{{common.help}}</span></button>
+  </nav>
+  <div class="side-foot"><span><span class="version"></span> <a class="update hidden" href="https://github.com/Trawis/nas-tidy/releases/latest" target="_blank" rel="noopener noreferrer"></a></span><button class="logout hidden">{{common.log_out}}</button></div>
+</aside>
+
+<main id="main" tabindex="-1">
+<div id="jobbar" class="hidden">
+  <div class="jobrow"><span class="spinner" aria-hidden="true"></span><div id="jobtext" class="grow"></div><button id="jobStop" class="hidden">{{nav.stop}}</button></div>
+  <div class="bar"><div id="jobfill"></div></div>
+</div>
+
+<div id="notebar" class="callout-line row hidden" role="alert"></div>
+
+<section id="setup" class="tab" aria-labelledby="h-setup">
+  <header class="page-head"><h1 id="h-setup">{{setup.set_up_nas_tidy}}</h1><div class="actions"><button id="setupSkip">{{setup.skip}}</button></div></header>
+  <ol id="setupSteps" class="steps"><li>{{common.folders}}</li><li id="stepLogin">{{setup.login_optional}}</li><li>{{setup.ai_optional}}</li><li>{{common.scan}}</li></ol>
+  <div id="setupBody" class="panel form"></div>
+</section>
+
+<section id="overview" class="tab" aria-labelledby="h-overview">
+  <header class="page-head">
+    <h1 id="h-overview">{{common.overview}}</h1>
+    <div class="actions"><button id="scanBtn" class="hidden" data-job>{{overview.scan_again}}</button></div>
+  </header>
+  <p id="scanInfo" class="muted small"></p>
+  <div id="notices"></div>
+  <div id="badNames" class="panel callout hidden"></div>
+  <div class="cards" id="statCards"></div>
+  <div class="grid2" id="overGrid">
+    <div class="panel">
+      <h2>{{overview.getting_started}}</h2>
+      <ol id="nextSteps" class="checklist"></ol>
+    </div>
+    <div class="panel hidden" id="whatNext">
+      <h2>{{overview.what_next}}</h2>
+      <div></div>
+    </div>
+    <div class="panel" id="byType">
+      <h2>{{overview.type}}</h2>
+      <div id="kindBars"></div>
+    </div>
+  </div>
+</section>
+
+<section id="dupes" class="tab" aria-labelledby="h-dupes">
+  <header class="page-head">
+    <h1 id="h-dupes">{{common.duplicates}}</h1>
+    <div class="actions">
+      <label class="inline same">{{duplicates.search_in}} <button id="dupIn" type="button" class="select">{{common.all_folders}}</button></label>
+      <label class="inline same">{{duplicates.minimum_size}} <select id="dupMin"><option value="1" selected>{{duplicates.any}}</option><option value="102400">{{duplicates.100_kb}}</option><option value="1048576">{{duplicates.1_mb}}</option><option value="10485760">{{duplicates.10_mb}}</option></select></label>
+      <button id="dupFind" class="primary same" data-job>{{common.find_duplicates}}</button>
+      <button id="simFind" class="primary like" data-job>{{duplicates.find_similar_photos}}</button>
+    </div>
+  </header>
+  <div class="panel empty first">{{common.run_scan_overview_page}}</div>
+  <div class="seg" role="group" aria-label="{{duplicates.what_find}}"><button data-view="same" aria-pressed="true">{{duplicates.identical_files}}</button><button data-view="like" aria-pressed="false">{{duplicates.similar_photos}}</button></div>
+  <div class="like">
+    <p id="simOff" class="callout-line hidden">{{duplicates.turn_preview_see_photos}} <button id="simOn">{{common.turn}}</button></p>
+    <div class="row between">
+      <p id="simSummary" class="summary"></p>
+      <div class="row"><button id="simBest" class="hidden">{{duplicates.select_all_groups}}</button><button id="simPlan" class="primary hidden" data-job>{{duplicates.create_plan_remove_photos}}</button></div>
+    </div>
+    <div id="simList"></div>
+    <div class="row center"><button id="simMore" class="hidden">{{common.show_more}}</button></div>
+  </div>
+  <div class="same">
+  <p id="dupOld" class="callout-line hidden">{{duplicates.files_scanned_after_search}}</p>
+  <div class="row between">
+    <p id="dupSummary" class="summary"></p>
+    <div class="row">
+      <label id="dupFilter" class="inline hidden">{{common.type}} <select id="dupKind"><option value="">{{common.all}}</option><option value="image">{{common.images}}</option><option value="video">{{common.videos}}</option><option value="document">{{common.documents}}</option><option value="audio">{{common.audio}}</option><option value="archive">{{common.archives}}</option><option value="other">{{common.other}}</option></select></label>
+      <button id="dupPlanAuto" class="primary hidden" data-job>{{common.create_plan}}</button>
+    </div>
+  </div>
+  <p id="dupNote" class="muted small"></p>
+  <div id="dupList"></div>
+  <div class="row center"><button id="dupMore" class="hidden">{{common.show_more}}</button></div>
+  </div>
+</section>
+
+<section id="space" class="tab" aria-labelledby="h-space">
+  <header class="page-head"><div><h1 id="h-space">{{common.space}}</h1><nav id="crumbs" class="crumbs" aria-label="{{common.folder}}"></nav></div></header>
+  <div class="panel empty first">{{common.run_scan_overview_page}}</div>
+  <div class="panel" id="mapPanel">
+    <div id="treemap" class="treemap"></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h2>{{common.subfolders}}</h2>
+      <div id="folderList"></div>
+    </div>
+    <div class="panel">
+      <h2>{{space.largest_files}} <select id="largeKind" aria-label="{{common.type}}"><option value="">{{space.all_types}}</option><option value="video">{{common.videos}}</option><option value="image">{{common.images}}</option><option value="archive">{{common.archives}}</option><option value="document">{{common.documents}}</option><option value="other">{{common.other}}</option></select></h2>
+      <div class="row end"><button id="largePlan" data-job disabled>{{space.create_plan_remove_files}}</button></div>
+      <div id="largeList" class="scroll"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>{{space.old_files}}</h2>
+    <div class="row">{{space.not_modified}} <select id="oldYears" aria-label="{{space.years}}"><option>2</option><option>3</option><option selected>5</option><option>10</option></select> {{space.years_2}} <span id="oldInfo" class="muted"></span><span class="grow"></span><button id="oldPlan" data-job disabled>{{space.create_plan_remove_files}}</button></div>
+    <div id="oldList" class="scroll short"></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h2 id="junk">{{common.junk}}</h2>
+      <div class="row between"><span id="junkInfo" class="muted"></span><button id="junkPlan" data-job disabled>{{space.create_plan_remove_files}}</button></div>
+      <div id="junkList" class="scroll short"></div>
+    </div>
+    <div class="panel">
+      <h2>{{space.empty_folders}}</h2>
+      <div class="row between"><span id="emptyInfo" class="muted"></span><span class="row"><button id="emptyPlan" class="hidden" data-job>{{common.create_plan}}</button><button id="emptyFind" data-job>{{common.find}}</button></span></div>
+      <div id="emptyList" class="scroll short"></div>
+    </div>
+  </div>
+</section>
+
+<section id="organize" class="tab" aria-labelledby="h-organize">
+  <header class="page-head"><h1 id="h-organize">{{common.organize}}</h1></header>
+  <div class="panel form">
+    <div class="grid2 tight">
+      <label>{{common.folder_sort}} <input id="orgScope" class="folder" placeholder="{{organize.example_documents_unsorted}}"></label>
+      <label>{{organize.create_folders}} <input id="orgTarget" class="folder" placeholder="{{common.same_folder}}"></label>
+    </div>
+    <div class="rules">
+      <div class="rule head" aria-hidden="true"><span>{{common.files}}</span><span>{{common.folder}}</span><span>{{common.subfolders}}</span></div>
+      <div id="orgRules"></div>
+      <button id="orgAdd">{{organize.add_file_extension}}</button>
+    </div>
+    <p class="hint"><span id="orgExample"></span></p>
+    <label class="check"><input type="checkbox" id="orgRec"> {{organize.include_subfolders_albums_will}}</label>
+    <div class="form-actions"><button id="orgReset">{{common.reset}}</button><span class="grow"></span><button id="orgPlan" class="primary" data-job>{{common.create_plan}}</button></div>
+  </div>
+</section>
+
+<section id="rename" class="tab" aria-labelledby="h-rename">
+  <header class="page-head"><h1 id="h-rename">{{common.rename}}</h1></header>
+  <div class="panel form">
+    <label>{{common.folder}} <input id="renScope" class="folder" placeholder="{{rename.example_documents_letters}}"></label>
+    <label>{{common.new_name}} <select id="renStyle">
+      <option value="{name}">{{rename.keep_name}}</option>
+      <option value="{date} {name}">{{rename.date_then_name}}</option>
+      <option value="{name} {date}">{{rename.name_then_date}}</option>
+      <option value="{parent} {name}">{{rename.folder_name_then_name}}</option>
+      <option value="">{{rename.custom}}</option></select></label>
+    <div id="renCustom" class="hidden">
+      <label>{{rename.custom_name}} <input id="renPattern" value="{name}" spellcheck="false"></label>
+      <p class="vars small"><span class="muted">{{rename.add}}</span> <button data-v="{name}">{{rename.name}}</button> <button data-v="{orig}">{{rename.name_before_clean_up}}</button> <button data-v="{date}">{{rename.date}}</button> <button data-v="{yyyy}">{{common.year}}</button> <button data-v="{mm}">{{rename.month}}</button> <button data-v="{dd}">{{rename.day}}</button> <button data-v="{parent}">{{rename.folder_name}}</button></p>
+    </div>
+    <div class="grid2 tight">
+      <label>{{common.replace}} <input id="renFind" placeholder="{{rename.example_www_example_com}}" autocomplete="off"></label>
+      <label>{{rename.with}} <input id="renWith" placeholder="{{rename.leave_empty_remove}}" autocomplete="off"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="renClean" checked> <span>{{common.clean_up_names}}</span></label>
+    <p class="hint"><span id="renExample" class="line"></span></p>
+    <label class="check"><input type="checkbox" id="renEndings"> <span>{{rename.correct_wrong_file_extensions}}</span></label>
+    <label class="check"><input type="checkbox" id="renRec" checked> {{common.include_subfolders}}</label>
+    <fieldset class="kinds" id="renKinds"><legend>{{common.file_types}}</legend></fieldset>
+    <div class="form-actions"><span class="grow"></span><button id="renPlan" class="primary" data-job>{{common.create_plan}}</button></div>
+  </div>
+</section>
+
+<section id="media" class="tab" aria-labelledby="h-media">
+  <header class="page-head"><h1 id="h-media">{{common.movies_tv}}</h1></header>
+  <p class="callout-line">{{movies.radarr_sonarr_torrent_apps}}</p>
+  <div class="panel form">
+    <fieldset class="kinds"><legend>{{common.type}}</legend>
+      <label class="check"><input type="radio" name="mdKind" value="movie" checked> {{movies.movies}}</label>
+      <label class="check"><input type="radio" name="mdKind" value="show"> {{movies.tv_shows}}</label>
+      <label class="check"><input type="radio" name="mdKind" value="anime"> {{movies.anime}}</label></fieldset>
+    <div class="grid2 tight">
+      <div id="mdScopes"><label>{{common.folder}} <input id="mdScope" class="folder" placeholder="{{movies.example_video_movies}}"></label>
+        <button type="button" id="mdAdd">{{movies.add_another_folder}}</button></div>
+      <label>{{movies.move}} <input id="mdTarget" class="folder" placeholder="{{common.same_folder}}"></label>
+    </div>
+    <div class="form-actions"><span class="grow"></span><button id="mdRead" class="primary" data-job>{{movies.find_titles}}</button></div>
+  </div>
+  <details id="mdSetup" class="panel"><summary>{{movies.look_up_titles}} <span id="mdBadge" class="badge">{{common.off}}</span></summary>
+    <div class="form">
+      <label>{{movies.source}} <select id="mdSource"></select>
+        <span id="mdSends" class="hint">{{movies.only_titles_years_season}}</span></label>
+      <label id="mdKeyBox">{{common.api_key}} <span class="browse"><input id="mdKey" type="password" autocomplete="off" aria-label="{{common.api_key}}"><button id="mdSave" type="button">{{movies.save_key}}</button></span>
+        <span class="hint"><a id="mdKeyUrl" href="#" target="_blank" rel="noopener noreferrer">{{movies.get_free_key}}</a></span></label>
+      <div id="mdData" class="row"><span id="mdDataText" class="muted small grow"></span><button id="mdDataRemove">{{common.remove}}</button><button id="mdDataGet" data-job>{{common.download}}</button></div>
+      <p class="muted small row"><img id="mdLogo" class="hidden" src="/static/tmdb.svg" alt="TMDB" height="14"> <span id="mdCredit"></span></p>
+    </div>
+  </details>
+  <details id="mdNames" class="panel"><summary>{{movies.folder_file_names}} <span id="mdIdBadge" class="badge ok hidden"></span></summary>
+    <div class="form">
+      <div class="grid2 tight">
+        <label>{{movies.id_folder_names}} <select id="mdId"><option value="">{{movies.dont_add_id}}</option><option value="tvdb">{{movies.thetvdb}}</option><option value="tmdb">{{movies.tmdb}}</option><option value="imdb">{{movies.imdb}}</option></select></label>
+        <label id="mdStyleBox">{{movies.format}} <select id="mdStyle"><option value="plex">{{movies.plex_emby_jellyfin_12}}</option><option value="jellyfin">{{movies.tvdbid_81189_jellyfin_emby}}</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="mdKeep"> {{movies.move_files_into_folders}}</label>
+    </div>
+  </details>
+  <div id="mdResults" class="panel hidden">
+    <h2>{{movies.titles}}</h2>
+    <p id="mdInfo" class="summary"></p>
+    <p id="mdStale" class="callout-line hidden">{{movies.some_files_changed_since}}</p>
+    <div id="mdLeft"></div>
+    <div class="toolbar sub">
+      <label id="mdFilterBox">{{common.show}} <select id="mdFilter"><option value="">{{movies.all_titles}}</option><option value="unsure">{{movies.titles_check}}</option><option value="missing">{{movies.missing_episodes}}</option></select></label>
+      <button id="mdSure">{{movies.select_sure_titles}}</button><button id="mdAll">{{movies.select_all}}</button><button id="mdNone">{{common.select_none}}</button>
+      <span class="push"><button id="mdLookup" data-job>{{movies.look_up}}</button> <button id="mdPlan" class="primary" data-job>{{common.create_plan}}</button></span>
+    </div>
+    <div id="mdTable" class="scroll tall"></div>
+  </div>
+</section>
+
+<section id="jd" class="tab" aria-labelledby="h-jd">
+  <header class="page-head"><h1 id="h-jd">{{common.johnny_decimal}}</h1></header>
+  <p class="muted"><a href="https://johnnydecimal.com" target="_blank" rel="noopener noreferrer">johnnydecimal.com</a></p>
+  <div class="grid2">
+    <div>
+      <div class="panel form">
+        <h2>{{common.folders}}</h2>
+        <label>{{johnny.main_folder}} <input id="jdBase" class="folder" placeholder="{{johnny.example_documents}}"></label>
+        <label>{{johnny.folder_names}} <textarea id="jdOutline" rows="18" spellcheck="false"></textarea></label>
+        <div id="jdErrors" class="error"></div>
+        <div class="form-actions"><button id="jdReset">{{common.reset}}</button><span class="grow"></span><button id="jdCreate" data-job>{{johnny.create_plan_folders}}</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel form">
+        <h2>{{johnny.sort_documents_into_folders}}</h2>
+        <label>{{common.folder_sort}} <input id="jdScope" class="folder" placeholder="{{common.example_documents_inbox}}"></label>
+        <label class="check"><input type="checkbox" id="jdRec"> {{johnny.include_subfolders_sorted_folders}}</label>
+        <details><summary>{{johnny.edit_keywords}}</summary><div id="jdWords" class="words scroll"></div></details>
+        <div class="form-actions"><span class="grow"></span><button id="jdFile" class="primary" data-job>{{johnny.create_plan_sort}}</button></div>
+      </div>
+      <div class="panel">
+        <h2 class="between">{{johnny.check_folder_names}} <button id="jdCheck">{{common.check}}</button></h2>
+        <div id="jdIssues" class="scroll short"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ai" class="tab" aria-labelledby="h-ai">
+  <header class="page-head"><h1 id="h-ai">{{common.ai}} <span id="aiBadge" class="badge">{{common.not_set_up}}</span></h1></header>
+  <details id="aiSetup" class="panel"><summary>{{ai.connection}}</summary>
+    <div class="form">
+      <label id="aiViaBox">{{common.ai}} <select id="aiVia"></select> <span id="aiTo" class="hint"></span></label>
+      <div class="grid2 tight">
+        <label id="aiUrlBox">{{common.server_url}} <input id="aiUrl" placeholder="{{ai.http_192_168_1}}" inputmode="url"></label>
+        <label>{{common.model}} <select id="aiModel"></select></label>
+      </div>
+      <label id="aiKeyBox">{{common.api_key}} <input id="aiKey" type="password" autocomplete="off" placeholder="{{ai.optional}}"></label>
+      <label class="check"><input type="checkbox" id="aiSnip"> <span>{{common.send_beginning_documents}}</span></label>
+      <details class="sub"><summary>{{ai.advanced}}</summary>
+        <div class="row">
+          <label class="inline">{{ai.characters_per_document}} <input id="aiChars" type="number" min="0" max="5000"></label>
+          <label class="inline">{{ai.files_per_request}} <input id="aiBatch" type="number" min="1" max="50"></label>
+          <label class="inline">{{ai.timeout_seconds}} <input id="aiTimeout" type="number" min="10" max="1800"></label>
+          <label class="check"><input type="checkbox" id="aiThink"> {{ai.reasoning_slower}}</label>
+        </div>
+      </details>
+      <div class="form-actions"><span id="aiStatusText" class="muted small grow"></span><button id="aiSave">{{common.save}}</button></div>
+    </div>
+  </details>
+
+  <div class="panel form">
+    <h2>{{ai.files_analyze}}</h2>
+    <label>{{common.folder}} <input id="aiScope" class="folder" placeholder="{{common.example_documents_inbox}}"></label>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="aiRec" checked> {{common.include_subfolders}}</label>
+      <label class="inline">{{ai.maximum_files}} <input id="aiLimit" type="number" value="50" min="1" max="5000"></label>
+    </div>
+    <fieldset class="kinds" id="aiKinds"><legend>{{common.file_types}}</legend></fieldset>
+    <p id="aiBase" class="hint"></p>
+    <div class="form-actions"><span class="grow"></span><button id="aiRun" data-job>{{ai.analyze}}</button></div>
+  </div>
+
+  <div id="aiResults" class="panel hidden">
+    <h2 class="between">{{ai.results}} <select id="aiRunSel" aria-label="{{ai.run}}"></select></h2>
+    <div id="aiRunInfo" class="muted small"></div>
+    <div id="aiChart"></div>
+    <div class="toolbar sub">
+      <label class="inline">{{ai.select_confidence}} <select id="aiThr"><option value="0.7">{{common.high}}</option><option value="0.4">{{ai.high_medium}}</option><option value="0">{{common.all}}</option></select></label>
+      <button id="aiTickJd">{{ai.select_moves}}</button><button id="aiTickName">{{ai.select_renames}}</button><button id="aiUntick">{{common.select_none}}</button>
+      <span class="push">
+        <button id="aiPlan" data-job>{{common.create_plan}}</button>
+      </span>
+    </div>
+    <div id="aiTable" class="scroll tall"></div>
+  </div>
+  <details class="panel"><summary>{{ai.import_ai_file_sorter}}</summary>
+    <div class="form">
+      <label>{{ai.plan_file}} <input type="file" id="afsFile" accept=".json,application/json"></label>
+      <div class="grid2 tight">
+        <label>{{ai.folder_pc}} <input id="afsPc" placeholder="{{ai.leave_empty_detect}}"></label>
+        <label>{{ai.same_folder_nas_tidy}} <input id="afsNas" class="folder" placeholder="{{ai.leave_empty_detect}}"></label>
+      </div>
+      <div class="form-actions"><span class="grow"></span><button id="afsImport" data-job>{{common.create_plan}}</button></div>
+    </div>
+  </details>
+</section>
+
+<section id="plans" class="tab" aria-labelledby="h-plans">
+  <header class="page-head"><h1 id="h-plans">{{common.plans}}</h1></header>
+  <div class="split wide-right">
+    <div id="planList"></div>
+    <div id="planDetail" class="panel empty">{{plans.select_plan}}</div>
+  </div>
+</section>
+
+<section id="settings" class="tab" aria-labelledby="h-settings">
+  <header class="page-head"><h1 id="h-settings">{{common.settings}}</h1></header>
+  <div class="panel form">
+    <label id="setLanguageBox" class="hidden">{{settings.language}} <select id="setLanguage"></select></label>
+    <label>{{settings.excluded_folders}} <textarea id="setExclude" rows="4" spellcheck="false"></textarea>
+      <span id="exMissing" class="warn small"></span></label>
+    <label>{{settings.folder_removed_files}} <input id="setQName" maxlength="100" spellcheck="false"></label>
+    <div class="form-actions"><span class="grow"></span><span id="setUnsaved" class="muted small hidden">{{settings.not_saved_yet}}</span><button id="setSave" class="primary">{{common.save}}</button></div>
+  </div>
+  <div class="panel">
+    <h2>{{common.login}} <span id="loginBadge" class="badge"></span></h2>
+    <p id="loginText" class="muted small"></p>
+    <div id="loginRows" class="list"></div>
+  </div>
+  <div class="panel">
+    <h2>{{common.preview}}</h2>
+    <label class="check"><input type="checkbox" id="setPreview"> {{settings.preview_files_nas_tidy}}</label>
+  </div>
+  <div class="panel">
+    <h2>{{settings.updates}} <span class="muted small version"></span> <a class="update hidden" href="https://github.com/Trawis/nas-tidy/releases/latest" target="_blank" rel="noopener noreferrer"></a></h2>
+    <label class="check"><input type="checkbox" id="setUpdates"> {{settings.check_updates}}</label>
+  </div>
+  <div class="panel">
+    <h2 class="row between">{{settings.folder_access}} <button id="accessCheck">{{common.check}}</button></h2>
+    <div id="accessList"></div>
+  </div>
+  <div class="panel">
+    <h2>{{settings.backup}}</h2>
+    <p class="muted small hidden"><code id="setBackups"></code></p>
+    <a class="button" href="/api/backup" download>{{settings.download_backup}}</a>
+  </div>
+  <div class="panel">
+    <h2 class="row between">{{settings.log}} <button id="logShow">{{common.show}}</button></h2>
+    <pre id="logText" class="log hidden" tabindex="0" aria-label="{{settings.log}}"></pre>
+  </div>
+  <div class="row"><button id="setupAgain">{{settings.run_setup_again}}</button><button class="logout hidden">{{common.log_out}}</button></div>
+</section>
+
+<section id="help" class="tab" aria-labelledby="h-help">
+  <header class="page-head"><h1 id="h-help">{{common.help}}</h1></header>
+  <div class="panel help">
+    <h2>{{help.does_delete_files}}</h2>
+    <p>{{help.no_files_moved_delete}}</p>
+    <h2>{{help.restore_backup_move_another}}</h2>
+    <p>{{help.copy_backup_file_next}}</p>
+    <h2>{{common.cant_log}}</h2>
+    <p>{{help.delete_login_json_config}}</p>
+    <h2>{{help.use_claude_code_codex}}</h2>
+    <p>{{help.install_program_log_once}}</p>
+    <details>
+      <summary>{{help.license_credits}}</summary>
+      <p>{{help.nas_tidy_free_software}} · {{help.file_names_read_guessit}}</p>
+      <p><img src="/static/tmdb.svg" alt="TMDB" height="14"> {{help.application_uses_tmdb_tmdb}}</p>
+      <p>{{help.information_courtesy_imdb_https}}</p>
+    </details>
+    <p class="muted small version"></p>
+  </div>
+</section>
+</main>
+<aside id="preview" class="hidden" aria-label="{{common.preview}}">
+  <div class="pv-top"><div id="pvTabs" role="tablist" aria-label="{{preview.open_files}}"></div><button id="pvClose" class="icon" aria-label="{{preview.close_preview}}" data-tip="{{preview.close_preview_esc}}">✕</button></div>
+  <div id="pvBody"></div>
+</aside>
+</div>
+<div id="toast" class="hidden" role="status" aria-live="polite"></div>
+<script type="application/json" id="texts">{{texts}}</script>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

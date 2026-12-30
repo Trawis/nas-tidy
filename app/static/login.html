@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="{{language}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{login.log_nas_tidy}}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login">
+<main>
+  <form id="login" class="panel form">
+    <h1>{{common.nas_tidy}}</h1>
+    <div id="withPassword" class="form hidden">
+      <input name="username" autocomplete="username" value="nas-tidy" hidden>
+      <label>{{common.password}} <input id="password" type="password" autocomplete="current-password" required></label>
+      <label id="codeBox" class="hidden">{{common.code}} <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+        <span class="hint">{{login.open_authenticator_app_enter}}</span></label>
+      <p id="problem" class="form-error" role="alert"></p>
+      <button class="primary">{{common.log}}</button>
+    </div>
+    <a id="service" class="button hidden" href="/oauth/login">{{common.log_2}}</a>
+    <p id="offline" class="form-error hidden" role="alert">{{login.cant_connect_nas_tidy}}</p>
+    <details class="small muted"><summary>{{common.cant_log}}</summary>
+      <p>{{login.delete_login_json_config}}</p></details>
+  </form>
+</main>
+<script src="/static/login.js"></script>
+</body>
+</html>

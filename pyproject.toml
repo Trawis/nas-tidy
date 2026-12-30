@@ -1,0 +1,17 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "A", "SIM", "C4", "PIE", "RET", "G", "LOG", "ISC", "PLE", "T10", "TID", "RUF100"]
+ignore = [
+    "E501",
+    "E731",
+    "F811",
+    "RET503",
+    "N818",
+    "B904", "B905", "B008", "B023", "B011", "SIM102", "SIM105", "SIM108", "SIM115", "SIM117", "SIM905",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402", "N802", "N815"]
