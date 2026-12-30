@@ -1360,12 +1360,16 @@ fieldset.plain legend {
     top: 100%;
     left: 0;
     right: 0;
-    max-height: calc(100vh - 56px);
+    max-height: calc(100dvh - 56px);
     overflow: auto;
+    overscroll-behavior: contain;
     padding: 8px 10px 14px;
     background: var(--panel);
     border-bottom: 1px solid var(--line);
     box-shadow: var(--shadow);
+  }
+  html:has(#menu[aria-expanded="true"]) {
+    overflow: hidden;
   }
   #menu[aria-expanded="true"] + nav#tabs {
     display: flex;
