@@ -71,6 +71,7 @@ def net(tree, monkeypatch, tmp_path):
     monkeypatch.setattr(updates, "PROGRAM", program)
     monkeypatch.setattr(updates, "method", lambda: "program")
     monkeypatch.setattr(updates, "ready", False)
+    monkeypatch.setattr(auth, "_login", {})
     monkeypatch.setattr(auth, "PASSWORD", "pässword")
     shutil.rmtree(updates.FOLDER, ignore_errors=True)
     core.set_setting("update_found", "{}")
