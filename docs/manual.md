@@ -38,15 +38,32 @@ Never overwrites a file, never moves the last copy.
 | Overview | Scan, totals | Scan again after changes elsewhere |
 | Duplicates | Identical files, similar photos, in all or chosen folders | Similar photos: nothing is selected for you |
 | Space | Large and old files, junk, empty folders | Click a box in the map to open it |
-| Organize | Sorts by type and date | Types without a folder stay |
+| Organize | Sorts by type and date | Existing subfolders stay, unless you choose otherwise |
 | Rename | Cleans up names, adds dates | Camera names and numbered series stay |
 | Movies & TV | Names for Plex, Jellyfin, Emby, Kodi | Leave out Radarr and Sonarr folders |
-| Johnny.Decimal | Numbered folders, sorts documents by keywords | Saved as you type |
+| Johnny.Decimal | Numbered folders, for whole folders and single documents | Saved as you type |
 | AI | Suggests folders and names | You select what you want |
 | Plans | Apply, undo, discard, CSV | Undo newer plans first |
 | Settings | Excluded folders, login, preview, updates, backup, log | |
 
 Preview (the eye next to a file) is off until you turn it on in **Settings**. Not for clouds.
+
+## Existing subfolders
+
+**Organize** sorts the loose files of the chosen folder. For its subfolders you choose:
+
+| Choice | `Trip/Beach/photo.jpg` becomes |
+|---|---|
+| Leave as is | not moved |
+| Move whole | `Photos & Videos/Trip/Beach/photo.jpg`, with everything else in `Trip` |
+| Sort, keep path | `Photos & Videos/Trip/Beach/photo.jpg`, other types go to their own folder |
+| Split up | `Photos & Videos/2023/2023-05/photo.jpg` |
+
+- Move whole: a folder goes where at least two thirds of its files belong. Mixed folders stay
+- Software projects, and folders with a hidden or excluded folder inside, are never taken apart: they stay
+- A plan that splits folders says how many
+
+**Johnny.Decimal:** choose the folder to sort, then a place for each folder in it. *New number* turns `Flat` into `13.03 Flat`. Folders whose name has a keyword are filled in.
 
 ## Names and dates
 

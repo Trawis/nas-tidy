@@ -252,6 +252,7 @@ async function planDetail(id) {
     `</span>` +
     `</div>
     ${p.stale ? `<p class="callout-line">${tr("plans.files_changed_since_plan", { n: p.stale })}</p>` : ""}
+    ${draft && s.split ? `<p class="callout-line">${tr("plans.splits_folders", { n: s.split })}</p>` : ""}
     ${cut ? `<p class="callout-line">${tr("plans.plan_interrupted_undo_reverses")}</p>` : ""}
     ${moved ? `<p class="callout-line info">${tr("plans.files", { folders: p.trash.map(f => `<code>${esc(f)}</code>`).join(", ") })} · ${tr("plans.free_space_delete_folders", { n: p.trash.length })}</p>` : ""}
     <div class="chips"><span class="chip ${s.moves ? "" : "hidden"}" id="pMoves">${esc(chosen())}</span>${chips.map(c => `<span class="chip">${esc(c)}</span>`).join("")}` +

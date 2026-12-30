@@ -514,7 +514,16 @@ const demo = (() => {
     return t.replace(/\{(\w+)\}/g, (a, k) => v[k] ?? a);
   };
 
+  const foldersIn = (list, s) => {
+    const out = {};
+    for (const f of list) {
+      const [d, ...rest] = f.path.slice(s.length + 1).split("/");
+      if (rest.length) (out[`${s}/${d}`] ??= []).push(f);
+    }
+    return out;
+  };
   function builder() {
+    let numbered = 0;
     const ops = [],
       taken = new Set(),
       skipped = [],
@@ -522,6 +531,19 @@ const demo = (() => {
     return {
       ops,
       skipped,
+      renamed: () => numbered,
+      whole(src, to, list) {
+        if (list.some(f => /\/(package\.json|\.git)(\/|$)/.test(f.path)))
+          return skipped.push(`${src}: ${tr("plans.folder_has_project")}`);
+        const all = allDirs();
+        let dst = to;
+        for (let i = 2; all.has(dst); i++) dst = `${to} (${i})`;
+        list.forEach(f => this.move(f, dst + f.path.slice(src.length)));
+        [...all]
+          .filter(d => d === src || d.startsWith(src + "/"))
+          .sort((a, b) => b.length - a.length)
+          .forEach(d => ops.push({ op: "rmdir", src: null, dst: d }));
+      },
       move(f, dst, o = {}) {
         if (dst === f.path) return false;
         if ((f.path.split("/")[0] === "gdrive") !== (dst.split("/")[0] === "gdrive")) {
@@ -538,6 +560,7 @@ const demo = (() => {
           let i = 2;
           while (names.has(same((dst = `${d}/${st} (${i})${e ? "." + e : ""}`))) || taken.has(same(dst))) i++;
         }
+        numbered += split(dst)[1] !== split(f.path)[1];
         taken.add(same(dst));
         ops.push({ op: "move", src: f.path, dst, size: f.size, note: o.note || null });
         return true;
@@ -743,6 +766,7 @@ const demo = (() => {
   function ids(base) {
     const all = allDirs(),
       out = [],
+      groups = {},
       mk = [];
     const { nodes, errors } = outline(set.outline);
     if (errors.length) fail(errors.slice(0, 3).join(" "));
@@ -755,11 +779,11 @@ const demo = (() => {
     nodes.forEach(a => {
       const ap = put(base, a);
       a.children.forEach(c => {
-        const cp = put(ap, c);
+        const cp = (groups[c.code] = put(ap, c));
         c.children.forEach(i => out.push({ ...i, path: put(cp, i) }));
       });
     });
-    return { out, mk };
+    return { out, mk, groups };
   }
   function match(name, list) {
     const t = " " + plain(name).replace(/[^a-z0-9]+/g, " ") + " ";
@@ -1322,18 +1346,49 @@ const demo = (() => {
       const r = rules(set.rules);
       if (!r.length) fail("Folder required");
       let [s, a] = scoped(b.scope, "Folder required");
-      if (!b.recursive && !(a = a.filter(f => split(f.path)[0] === s)).length)
-        fail(tr("plans.all_files_subfolders_select", { folder: s }));
       const to = folder(b.target) || s,
         x = builder(),
-        un = [];
+        un = [],
+        mixed = [],
+        broken = new Set(),
+        how = b.subfolders || "leave",
+        whole = how === "whole" ? foldersIn(a, s) : {},
+        ruleOf = f => {
+          const n = split(f.path)[1];
+          return r.find(([t]) => t.includes(kindOf(n)) || t.includes("." + splitName(n)[1].toLowerCase()) || t.includes("*"));
+        },
+        homeOf = m => (m[1][0] === "/" ? m[1].slice(1) : `${to}/${m[1]}`).split("/{")[0],
+        homes = r.map(homeOf).filter(h => h.startsWith(s + "/")),
+        sorted = d => homes.some(h => same(d + "/").startsWith(same(h + "/")));
       let untagged = 0;
+      for (const [d, list] of Object.entries(whole)) {
+        if (sorted(d) || homes.some(h => h.startsWith(d + "/"))) continue;
+        const votes = {};
+        list
+          .filter(f => kindOf(split(f.path)[1]) !== "junk")
+          .forEach(f => {
+            const m = ruleOf(f),
+              k = m ? homeOf(m) : "";
+            votes[k] = (votes[k] || 0) + 1;
+          });
+        const [top, n] = Object.entries(votes).sort((p, q) => q[1] - p[1])[0] || ["", 0];
+        if (!top || n * 3 < Object.values(votes).reduce((p, q) => p + q, 0) * 2) mixed.push(split(d)[1]);
+        else if (same(`${top}/${split(d)[1]}`) !== same(d)) x.whole(d, `${top}/${split(d)[1]}`, list);
+      }
+      if (how === "leave" || how === "whole") a = a.filter(f => split(f.path)[0] === s);
+      if (!a.length && !Object.keys(whole).length) fail(tr("plans.only_subfolders", { folder: s }));
       for (const f of a) {
         const n = split(f.path)[1],
           k = kindOf(n),
           e = "." + splitName(n)[1].toLowerCase();
         if (k === "junk" || f.path.includes("/Projects/web/")) continue;
-        const m = r.find(([t]) => t.includes(k) || t.includes(e) || t.includes("*"));
+        const m = r.find(([t]) => t.includes(k) || t.includes(e) || t.includes("*")),
+          d = split(f.path)[0];
+        if (m && how === "path" && d !== s) {
+          if (!sorted(d)) x.move(f, `${homeOf(m)}${d.slice(s.length)}/${n}`);
+          continue;
+        }
+        if (m && d !== s) broken.add(d);
         if (m && /\{artist\}/.test(m[1]) && !TAGS[n]) {
           untagged++;
           continue;
@@ -1343,9 +1398,12 @@ const demo = (() => {
       return save("organize", `Organize ${s}`, x, {
         unmatched: un.length,
         unmatched_examples: un,
+        split: broken.size,
         notes: [
+          ...(mixed.length ? [tr("plans.mixed_folders_stay", { n: mixed.length, names: mixed.join(", ") })] : []),
           ...(allDirs().has(to) ? [] : [tr("plans.new_folder_2", { folder: to })]),
           ...(untagged ? [tr("plans.files_no_artist_tags", { n: untagged })] : []),
+          ...(x.renamed() ? [tr("plans.files_get_number", { n: x.renamed() })] : []),
         ],
       });
     },
@@ -1422,21 +1480,54 @@ const demo = (() => {
         skipped: [],
       });
     },
+    "GET /api/jd/folders": q => {
+      const base = folder(q.base, tr("johnny.enter_main_folder")),
+        [s, a] = scoped(q.scope, "Folder required"),
+        list = ids(base).out;
+      return Object.entries(foldersIn(a, s))
+        .filter(([d]) => !(base + "/").startsWith(d + "/") && !(s === base && /^\d0-\d9 /.test(split(d)[1])))
+        .map(([path, f]) => ({
+          path,
+          name: split(path)[1],
+          files: f.length,
+          to: match(split(path)[1], list)?.code || "",
+        }));
+    },
     "POST /api/plans/jd-file": (q, b) => {
       saveJd(b);
-      const list = ids(set.jd_base).out,
+      const { out: list, groups } = ids(set.jd_base),
         [s, a] = scoped(b.scope, "Folder required"),
         x = builder(),
         un = [],
-        top = b.recursive ? a : a.filter(f => split(f.path)[0] === s);
-      if (!top.length) fail(tr("plans.all_files_subfolders_select", { folder: s }));
+        broken = new Set(),
+        there = foldersIn(a, s),
+        moved = Object.entries(b.folders || {}),
+        next = {};
+      for (const [d, code] of moved) {
+        const id = list.find(i => i.code === code),
+          name = split(d)[1];
+        if (!id) {
+          const used = [...allDirs()].filter(p => split(p)[0] === groups[code]).map(p => +split(p)[1].slice(3, 5) || 0);
+          next[code] ??= Math.max(0, ...used, ...list.filter(i => i.code.startsWith(code + ".")).map(i => +i.code.slice(3)));
+          next[code]++;
+        }
+        x.whole(d, id ? `${id.path}/${name}` : `${groups[code]}/${code}.${pad(next[code])} ${name}`, there[d]);
+      }
+      const top = a.filter(f => (b.recursive || split(f.path)[0] === s) && !moved.some(([d]) => f.path.startsWith(d + "/")));
+      if (!top.length && !moved.length) fail(tr("plans.only_subfolders", { folder: s }));
       for (const f of top) {
         const n = split(f.path)[1];
         if (["junk", "program", "code", "audio", "video"].includes(kindOf(n)) || /\/\d\d\.\d\d /.test(f.path)) continue;
         const m = match(splitName(n)[0], list);
         m ? x.move(f, `${m.path}/${n}`) : un.push(f.path);
+        if (m && split(f.path)[0] !== s) broken.add(split(f.path)[0]);
       }
-      return save("jd-file", tr("johnny.sort_documents", { folder: s }), x, { unmatched: un.length, unmatched_examples: un });
+      return save("jd-file", tr("johnny.sort_documents", { folder: s }), x, {
+        unmatched: un.length,
+        unmatched_examples: un,
+        split: broken.size,
+        notes: x.renamed() ? [tr("plans.files_get_number", { n: x.renamed() })] : [],
+      });
     },
     "GET /api/ai/settings": () => ({
       llm_url: aiUrl,

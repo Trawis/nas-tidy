@@ -33,7 +33,7 @@ from names import (
 )
 from queries import dupe_groups, staying
 from storage import join
-from storage.paths import bad_name, clean_rel, home_of, skip_dir
+from storage.paths import bad_name, clean_rel, skip_dir
 
 from plans.builder import (
     Builder,
@@ -44,6 +44,7 @@ from plans.builder import (
     new_folder,
     quarantine_dst,
 )
+from plans.whole import base_for, folders_in, move_folder
 
 
 @with_db
@@ -180,7 +181,7 @@ def render(tpl, row, date, **extra):
 
 
 @with_db
-def plan_organize(con, scope, target, rules_text, recursive=True):
+def plan_organize(con, scope, target, rules_text, subfolders="split"):
     rules = parse_rules(rules_text)
     scope = need_folder(con, scope)
     target = clean_rel(target) if target else scope
@@ -195,8 +196,35 @@ def plan_organize(con, scope, target, rules_text, recursive=True):
                 )
             )
     b = Builder()
-    unmatched = []
-    rows = _some_files(con, scope, recursive)
+    unmatched, mixed = [], []
+
+    def inside(r):
+        below = r["dir"][len(scope) + 1 :]
+        return below.partition("/")[2] if scope == platforms.USER_HOMES else below
+
+    whole = folders_in(con, scope) if subfolders == "whole" else {}
+    rows = [r for r in files_under(con, scope) if subfolders in ("path", "split") or not inside(r)]
+    if not rows and not whole:
+        raise ValueError(tr("plans.only_subfolders", folder=scope))
+
+    homes = {
+        same_key(home) + "/"
+        for tpl in {tpl for *_, tpl in rules}
+        for base in {base_for(target, r["path"]) for r in (*rows, *(files[0] for files in whole.values()))}
+        if (home := _home(tpl, base)).startswith(scope + "/") and _fixed(tpl)
+    }
+    sorted_already = lambda folder: any(same_key(folder + "/").startswith(h) for h in homes)
+    for folder, files in whole.items():
+        if sorted_already(folder) or any(h.startswith(same_key(folder) + "/") for h in homes):
+            continue
+        votes = Counter(_rule(rules, r) for r in files if r["kind"] != "junk")
+        tpl, n = votes.most_common(1)[0] if votes else ("", 0)
+        if not tpl or not _fixed(tpl) or n * 3 < votes.total() * 2:
+            mixed.append(folder)
+            continue
+        to = join(_home(tpl, base_for(target, files[0]["path"])), folder.rpartition("/")[2])
+        if same_key(to) != same_key(folder):
+            move_folder(b, folder, to, files)
     google = takeout(rows)
     owner, sides = _side_files(rows, google)
     shots = {}
@@ -207,8 +235,14 @@ def plan_organize(con, scope, target, rules_text, recursive=True):
     for r in rows:
         if r["path"] in owner or r["kind"] == "junk":
             continue
+        below = inside(r)
         for kinds, exts, tpl in rules:
             if r["kind"] in kinds or r["ext"] in exts or "*" in kinds:
+                if below and subfolders == "path":
+                    if not sorted_already(r["dir"]):
+                        to = join(_home(tpl, base_for(target, r["path"])), below)
+                        _move_all(b, r, join(to, r["name"]), sides)
+                    break
                 dated = "{yyyy}" in tpl or "{mm}" in tpl or "{dd}" in tpl
                 date, known = file_date(con, r, google.get(r["path"])) if dated else ("0000-00-00", True)
                 undated += not known
@@ -221,12 +255,13 @@ def plan_organize(con, scope, target, rules_text, recursive=True):
                         )
                         break
                     song = dict(zip(("artist", "album"), songs[r["path"]]))
-                user = home_of(r["path"]) if target == platforms.USER_HOMES else None
-                into, to = "" if tpl.startswith("/") else join(target, user or ""), render(tpl, r, date, **song)
+                into, to = "" if tpl.startswith("/") else base_for(target, r["path"]), render(tpl, r, date, **song)
                 if song:
                     top, _, to = join(into, to).partition("/")
                     into, to = "", content.existing(top, to, b.listings) if to else top
                 dst = join(into, to, r["name"])
+                if below and same_key(join(into, to)) != same_key(r["dir"]):
+                    b.split.add(r["dir"])
                 _move_all(b, r, dst, sides, shot=shots.get((r["dir"], same_key(split_name(r["name"])[0])), ()))
                 break
         else:
@@ -237,11 +272,28 @@ def plan_organize(con, scope, target, rules_text, recursive=True):
         {
             **_unmatched(unmatched),
             "notes": new_folder(target)
+            + ([tr("plans.mixed_folders_stay", n=len(mixed), names=_some(mixed))] if mixed else [])
             + ([tr("plans.files_sorted_day_last", n=undated)] if undated else [])
             + ([tr("plans.songs_cloud_where_tags", n=far)] if far else [])
             + ([tr("plans.files_no_artist_tags", n=untagged)] if untagged else []),
         },
     )
+
+
+def _fixed(tpl):
+    return tpl.strip("/").partition("{")[0].rpartition("/")[0] if "{" in tpl else clean_rel(tpl.strip("/"))
+
+
+def _home(tpl, base):
+    return join("" if tpl.startswith("/") else base, _fixed(tpl))
+
+
+def _rule(rules, r):
+    return next((tpl for kinds, exts, tpl in rules if r["kind"] in kinds or r["ext"] in exts or "*" in kinds), None)
+
+
+def _some(folders):
+    return ", ".join(f.rpartition("/")[2] for f in folders[:5]) + ("…" if len(folders) > 5 else "")
 
 
 def _some_files(con, scope, recursive):

@@ -91,6 +91,17 @@ function orgExample() {
           .replaceAll("{dd}", "12"),
       })
     : "";
+  const how = $("#orgSub").value,
+    into = to && (to.startsWith("/") ? to.slice(1) : (base ? base + "/" : "") + to),
+    fixed = into && into.split("/{")[0],
+    src = how === "whole" ? "Trip" : "Trip/Beach/photo.jpg",
+    dst = {
+      leave: tr("organize.not_moved"),
+      whole: `${fixed}/Trip`,
+      path: `${fixed}/Trip/Beach/photo.jpg`,
+      split: `${into}/photo.jpg`.replaceAll("{yyyy}", "2023").replaceAll("{mm}", "05").replaceAll("{dd}", "12"),
+    }[how];
+  $("#orgSubExample").textContent = to ? tr("organize.example", { src, dst }) : "";
 }
 $("#organize").addEventListener("input", orgExample);
 $("#orgAdd").onclick = () => {
@@ -120,7 +131,7 @@ act($("#orgPlan"), async () => {
       rules,
       was: rules,
       target: $("#orgTarget").value.trim() || scope,
-      recursive: $("#orgRec").checked,
+      subfolders: $("#orgSub").value,
     }),
   );
 });

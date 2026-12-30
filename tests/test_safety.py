@@ -755,3 +755,76 @@ def test_left_out_files_are_not_in_the_total(tree):
     plans.choose_steps(pid, [next(o["seq"] for o in queries.plan_detail(pid)["ops"] if o["src"] == "s/a_1.txt")], False)
     for summary in (queries.plan_detail(pid)["summary"], queries.plans()[0]["summary"]):
         assert (summary["moves"], summary["bytes"]) == (1, 3)
+
+
+RULES = "image -> Photos/{yyyy}\ndocument -> Documents"
+
+
+def organize(subfolders, target=""):
+    scan()
+    return plans.plan_organize("s", target, RULES, subfolders)
+
+
+def results(pid):
+    return {o["src"]: o["dst"] for o in ops(pid) if o["op"] == "move"}
+
+
+def test_organize_leaves_moves_keeps_or_splits_subfolders(tree):
+    trip = [write("s/Trip/Day 1/a.jpg"), write("s/Trip/b.jpg"), write("s/Trip/plan.txt"), write("s/Trip/c.jpg")]
+    half = [write("s/Flat/x.pdf"), write("s/Flat/x.jpg")]
+    done = write("s/Documents/Bank/old.pdf")
+    loose = write("s/loose.pdf")
+    assert results(organize("leave")["plan_id"]) == {loose: "s/Documents/loose.pdf"}
+
+    r = organize("whole")
+    assert results(r["plan_id"]) == {
+        loose: "s/Documents/loose.pdf",
+        **{f: f.replace("s/", "s/Photos/", 1) for f in trip},
+    }
+
+    kept = results(organize("path")["plan_id"])
+    assert kept[trip[0]] == "s/Photos/Trip/Day 1/a.jpg" and kept[trip[2]] == "s/Documents/Trip/plan.txt"
+    assert kept[half[0]] == "s/Documents/Flat/x.pdf" and done not in kept
+
+    r = organize("split")
+    assert results(r["plan_id"])[trip[2]] == "s/Documents/plan.txt" and r["summary"]["split"] == 4
+
+
+def test_whole_folder_moves_with_everything_and_comes_back(tree):
+    for f in ("a.jpg", "Day 1/b.jpg", "Day 1/Thumbs.db", "c.jpg", "note.xyz"):
+        write("s/Trip/" + f, f.encode())
+    write("s/Photos/Trip/other.jpg", b"other")
+    before = files()
+    pid = organize("whole")["plan_id"]
+    plans.apply_plan(dict(core.JOB), pid)
+    assert not os.path.exists(os.path.join(D, "s/Trip"))
+    assert open(os.path.join(D, "s/Photos/Trip (2)/Day 1/b.jpg")).read() == "Day 1/b.jpg"
+    assert os.listdir(os.path.join(D, "s/Photos/Trip")) == ["other.jpg"]
+    plans.undo_plan(dict(core.JOB), pid)
+    assert files() == before and not os.path.exists(os.path.join(D, "s/Photos/Trip (2)"))
+
+
+@pytest.mark.parametrize("extra", ["package.json", "code/.git/config", "secret/x.pdf"])
+def test_folder_that_cant_move_whole_stays_whole(tree, extra):
+    for f in ("a.pdf", "b.pdf", "c.pdf", "d.pdf", extra):
+        write("s/Thing/" + f)
+    write("s/loose.pdf")
+    core.set_setting("exclude", "s/Thing/secret")
+    r = organize("whole")
+    assert list(results(r["plan_id"])) == ["s/loose.pdf"] and r["summary"]["skipped"] == 1
+
+
+def test_johnny_decimal_moves_whole_folders(tree):
+    outline = "10-19 Home\n  11 Flat\n    11.01 Papers | contract\n    11.02 Bills"
+    for f in ("Kitchen/plan.pdf", "Kitchen/old/contract.pdf", "Power/1.pdf", "Rest/contract.pdf", "contract.pdf"):
+        write("s/" + f)
+    write("s/10-19 Home/11 Flat/11.04 Garden/x.pdf")
+    scan()
+    assert {f["name"]: f["to"] for f in plans.jd_folders("s", "s", outline)} == {"Kitchen": "", "Power": "", "Rest": ""}
+    pid = plans.plan_jd_file("s", "s", outline, False, {"s/Kitchen": "11", "s/Power": "11.02"})["plan_id"]
+    assert results(pid) == {
+        "s/Kitchen/plan.pdf": "s/10-19 Home/11 Flat/11.05 Kitchen/plan.pdf",
+        "s/Kitchen/old/contract.pdf": "s/10-19 Home/11 Flat/11.05 Kitchen/old/contract.pdf",
+        "s/Power/1.pdf": "s/10-19 Home/11 Flat/11.02 Bills/Power/1.pdf",
+        "s/contract.pdf": "s/10-19 Home/11 Flat/11.01 Papers/contract.pdf",
+    }

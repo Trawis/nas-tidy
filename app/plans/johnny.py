@@ -4,12 +4,12 @@ from collections import defaultdict
 import storage
 from core import split_name, with_db
 from i18n import tr
-from names import BAD_CHARS, keyword_re, keyword_weight, match_key, unsafe_name, visible
+from names import BAD_CHARS, keyword_re, keyword_weight, match_key, same_key, unsafe_name, visible
 from storage import join, plain_error
 from storage.paths import bad_name, clean_rel, skip_dir
 
-from plans.builder import Builder, _unmatched, need_folder
-from plans.make import _some_files
+from plans.builder import Builder, _unmatched, files_under, need_folder
+from plans.whole import folders_in, move_folder
 
 RE_AREA = re.compile(r"^(\d)0-(\d)9\s+(.+)$")
 RE_CAT = re.compile(r"^(\d\d)\s+(.+)$")
@@ -114,7 +114,7 @@ def resolve_outline(base, nodes):
         ex = _existing_child(parent, node["code"])
         if ex and ex != node["label"]:
             notes.append(tr("johnny.already_exists_used", folder=join(parent, ex), name=node["label"]))
-        p = join(parent, ex or node["label"])
+        p = node["path"] = join(parent, ex or node["label"])
         if not ex:
             mk.append(p)
         return p
@@ -152,43 +152,108 @@ def _starts(key):
     return [word[:2] for word in re.findall(r"[^\W_]+", key)] or [""]
 
 
-@with_db
-def plan_jd_file(con, base, scope, text, recursive=True):
+def _outline(base, text):
     nodes, errors = parse_outline(text)
     if errors:
         raise ValueError(" · ".join(errors[:3]))
     base = clean_rel(base)
     if not base:
         raise ValueError(tr("johnny.enter_main_folder"))
-    mk, ids, _ = resolve_outline(base, nodes)
-    folders, index = [], defaultdict(list)
-    for node, path in ids:
+    return base, nodes, resolve_outline(base, nodes)[1]
+
+
+def _finder(ids):
+    index = defaultdict(list)
+    for i, (node, _) in enumerate(ids):
         for k in node["keywords"]:
             if rx := keyword_re(k):
-                index[_starts(match_key(k))[0]].append((len(folders), rx, keyword_weight(k)))
-        folders.append(path)
-    if not index:
-        raise ValueError(tr("johnny.none_folders_keywords_add"))
-    scope = need_folder(con, scope)
-    b = Builder()
-    unmatched = []
+                index[_starts(match_key(k))[0]].append((i, rx, keyword_weight(k)))
 
     def find(text):
         name, points = match_key(text), {}
         for start in set(_starts(name)):
-            for folder, rx, n in index.get(start, ()):
+            for i, rx, n in index.get(start, ()):
                 if rx.search(name):
-                    points[folder] = max(n, points.get(folder, 0))
-        return folders[min(points, key=lambda folder: (-points[folder], folder))] if points else None
+                    points[i] = max(n, points.get(i, 0))
+        return ids[min(points, key=lambda i: (-points[i], ids[i][1]))] if points else None
 
-    for r in _some_files(con, scope, recursive):
+    return find, bool(index)
+
+
+def _unsorted(con, base, scope):
+    inside = same_key(base) + "/"
+    return {
+        folder: rows
+        for folder, rows in folders_in(con, scope).items()
+        if not inside.startswith(same_key(folder) + "/")
+        and not (same_key(scope) == same_key(base) and re.match(r"\d0-\d9 ", folder.rpartition("/")[2]))
+        and not JD_PATH.search(folder)
+    }
+
+
+@with_db
+def jd_folders(con, base, scope, text):
+    base, _, ids = _outline(base, text)
+    find, _ = _finder(ids)
+    out = []
+    for folder, rows in _unsorted(con, base, need_folder(con, scope)).items():
+        name = folder.rpartition("/")[2]
+        best = find(name)
+        out.append({"path": folder, "name": name, "files": len(rows), "to": best[0]["code"] if best else ""})
+    return out
+
+
+def _own_number(category, name, used):
+    numbers = [int(i["code"][3:]) for i in category["children"]] + used[category["code"]]
+    try:
+        numbers += [
+            int(n[3:5])
+            for n, is_dir in storage.names(category["path"])
+            if is_dir and RE_ID.match(n) and n[:2] == category["code"]
+        ]
+    except FileNotFoundError:
+        pass
+    n = max(numbers, default=0) + 1
+    if n > 99:
+        raise ValueError(tr("johnny.no_number_left", folder=category["label"]))
+    used[category["code"]].append(n)
+    return join(category["path"], f"{category['code']}.{n:02d} {name}")
+
+
+@with_db
+def plan_jd_file(con, base, scope, text, recursive=True, folders=None):
+    base, nodes, ids = _outline(base, text)
+    find, has_keywords = _finder(ids)
+    if not has_keywords and not folders:
+        raise ValueError(tr("johnny.none_folders_keywords_add"))
+    scope = need_folder(con, scope)
+    b = Builder()
+    unmatched, moved, used = [], [], defaultdict(list)
+    categories = {c["code"]: c for area in nodes for c in area["children"]}
+    places = {node["code"]: path for node, path in ids}
+    there = _unsorted(con, base, scope) if folders else {}
+    for folder, code in (folders or {}).items():
+        folder = clean_rel(folder)
+        if folder not in there or code not in {*categories, *places}:
+            raise ValueError(tr("plans.folder_doesnt_exist", folder=folder))
+        name = folder.rpartition("/")[2]
+        to = join(places[code], name) if code in places else _own_number(categories[code], name, used)
+        moved.append(folder + "/")
+        move_folder(b, folder, to, there[folder])
+
+    rows = [r for r in files_under(con, scope, recursive) if not r["path"].startswith(tuple(moved))]
+    if not rows and not moved:
+        raise ValueError(tr("plans.only_subfolders", folder=scope))
+    for r in rows:
         if r["kind"] in ("junk", "program", "code", "audio", "video") or JD_PATH.search(r["path"]):
             continue
         best = find(split_name(r["name"])[0])
         if not best and r["kind"] != "image":
             best = find(r["dir"].rsplit("/", 1)[-1])
         if best:
-            b.move(r["path"], join(best, r["name"]), r["size"])
+            b.move(r["path"], join(best[1], r["name"]), r["size"])
+            if r["dir"] != scope:
+                b.split.add(r["dir"])
         else:
             unmatched.append(r["path"])
     return b.save("jd-file", tr("johnny.sort_documents", folder=scope), _unmatched(unmatched))
