@@ -4,6 +4,8 @@ All notable changes to NAS Tidy are listed here. The format is based on [Keep a 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-30
+
 ### Added
 
 - Organize: choose what happens to existing subfolders: leave, move whole, sort but keep the path, or split up.
@@ -54,7 +56,8 @@ First release.
 - For NAS systems with Docker (Intel/AMD and ARM), Windows, Linux and macOS.
 - A link next to the version when a newer one is available. Off: **Settings → Updates**.
 
-[Unreleased]: https://github.com/Trawis/nas-tidy/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Trawis/nas-tidy/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Trawis/nas-tidy/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Trawis/nas-tidy/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Trawis/nas-tidy/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Trawis/nas-tidy/releases/tag/v1.0.0
