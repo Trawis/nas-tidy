@@ -1,0 +1,146 @@
+# Manual
+
+Installation: [README](../README.md), as a Linux service: [linux-service.md](linux-service.md). To try it first: [demo](https://trawis.github.io/nas-tidy/).
+
+```mermaid
+flowchart LR
+  Scan --> Plan --> Check[Check the list] --> Apply
+  Apply -->|something wrong| Undo
+  Apply -->|all good| Empty[Empty _to_delete yourself]
+```
+
+Never overwrites a file, never moves the last copy.
+
+## First cleanup
+
+1. Have a backup and start with a small folder
+2. **Overview → Scan**
+3. **Duplicates → Find duplicates**. Takes hours for several TB, stop and continue any time
+4. Check the copies marked **keep**, or pick another one. Deselect sets that should stay
+5. **Create plan**, check the list, **Apply**
+6. Something wrong: **Plans → Undo**
+7. All good: empty `_to_delete` yourself. Only that frees the space
+
+## Pages
+
+| Page | What | Note |
+|---|---|---|
+| Overview | Scan, totals | Scan again after changes elsewhere |
+| Duplicates | Identical files, similar photos, in all or chosen folders | Similar photos: nothing is selected for you |
+| Space | Large and old files, junk, empty folders | Click a box in the map to open it |
+| Organize | Sorts by type and date | Types without a folder stay |
+| Rename | Cleans up names, adds dates | Camera names and numbered series stay |
+| Movies & TV | Names for Plex, Jellyfin, Emby, Kodi | Leave out Radarr and Sonarr folders |
+| Johnny.Decimal | Numbered folders, sorts documents by keywords | Saved as you type |
+| AI | Suggests folders and names | You select what you want |
+| Plans | Apply, undo, discard, CSV | Undo newer plans first |
+| Settings | Excluded folders, login, preview, updates, backup, log | |
+
+Preview (the eye next to a file) is off until you turn it on in **Settings**. Not for clouds.
+
+## Names and dates
+
+| New name | `scan_invoice (1).pdf` becomes |
+|---|---|
+| Keep the name | `scan invoice.pdf` |
+| Date, then the name | `2023-05-12 scan invoice.pdf` |
+| Folder name, then the name | `Bank scan invoice.pdf` |
+
+The date comes from the file name, then the photo or video, then a Google Photos export, then the last change.
+
+**Johnny.Decimal:** a document goes to the folder whose keyword is in its name. Case, accents and script don't matter.
+
+```text
+10-19 Life admin
+  12 Money
+    12.03 Invoices & receipts | invoice, receipt, bill
+```
+
+## Movies & TV
+
+1. Choose movies, TV shows or anime, and the folders. **Find titles**
+2. Optional: **Look up titles**. Only sure matches get selected
+3. **Create plan**, check it, **Apply**
+
+| Before | After |
+|---|---|
+| `The.Matrix.1999.DVDRip/matrix.avi` | `The Matrix (1999)/The Matrix (1999).avi` |
+| `Friends/Friends.1x02.avi` | `Friends/Season 01/Friends - S01E02.avi` |
+| the same, looked up, with **ID in folder names** | `Friends (1994) {tvdb-79168}/Season 01/Friends (1994) - S01E02.avi` |
+
+| Source | Needs | Gets from you |
+|---|---|---|
+| IMDb | 830 MB download | Nothing |
+| TMDB, OMDb | Free key | Titles, years, seasons, IDs |
+| TheTVDB | Key | The same |
+| TVmaze (TV shows) | Nothing | The same |
+
+- **Anime:** for numbers that count through all seasons, such as `Attack on Titan - 26.mkv`
+- **Wrong episode numbers:** click **Episodes** and correct them
+- **ID in folder names:** `{tvdb-81189}` for Plex, Emby, Jellyfin 12, or `[tvdbid-81189]` for Jellyfin and Emby
+- Try one title first: some media servers forget what you have watched
+
+## AI
+
+- **Same computer:** choose it under **AI → Connection**
+- **NAS:** run `nas-tidy.exe --ai claude` on your computer, enter the URL and key it shows, keep the window open
+- File names go to the company behind it, document text only with **Send start of documents**
+
+## Login
+
+**Settings → Login**. Without one, everyone in your network can open the app on a NAS. On a computer, only that computer can.
+
+| Login | Needs |
+|---|---|
+| Password | 4 characters |
+| Two-factor authentication | Authenticator app |
+| Google, GitHub, own login server | A client there with the redirect URL from NAS Tidy. Google: https and a domain name |
+
+## Updates
+
+**Settings → Updates**. Looks for a new version daily, weekly, monthly or never.
+
+| Where | Update |
+|---|---|
+| Windows, Linux | **Update now**, or **Install automatically**. Needs a login |
+| Linux service | The same, after [one command](linux-service.md#updates-from-the-page-optional) |
+| NAS (Docker) | `docker compose pull`, then `docker compose up -d` |
+| `start.sh` | Download the new source code |
+
+If a new version doesn't start, the old one comes back by itself. **Go back** returns to the previous version and keeps your changes.
+
+## The _to_delete folder
+
+| File | Goes to |
+|---|---|
+| `photo/2019/a.jpg` | `photo/_to_delete/<date>/2019/a.jpg` |
+| `homes/anna/Drive/b.pdf` | `homes/anna/_to_delete/<date>/Drive/b.pdf` |
+
+Undo works until you empty it. Another name: **Settings → Folder for removed files**. On Synology, emptied files may still be in `#recycle`.
+
+## Backup
+
+Settings and undo history are saved to `backup` in the config folder after every plan, the newest 10 stay. Your own files are not in it.
+
+Restore: copy a backup into the config folder as `restore.db`, restart, scan.
+
+## Problems
+
+| You see | Do |
+|---|---|
+| Can't write to the config folder | Write access to `config` for the user in `docker-compose.yml` |
+| No shared folders | Check `volumes` |
+| Read-only or not readable | **Settings → Folder access → Check**, then give the user write access. Synology: Control Panel → Shared Folder → Edit → Permissions. Windows: Folder → Properties → Security. macOS: System Settings → Privacy & Security → Files and Folders |
+| Can't log in | Delete `login.json` in the config folder, restart |
+| Skipped files | Reason in the plan, then **Try the rest again** |
+| Partly undone | Undo the newer plan first, or connect the disk |
+| AI not connected | Start Ollama or LM Studio, check the firewall |
+| Already running | Another copy uses the same config folder |
+| Not connected | Connect the disk or cloud, scan |
+
+## Careful with
+
+- **Photo apps:** moved photos can lose albums and faces. Leave their folders out
+- **Internet:** don't open the port, use a VPN
+- **Shared links** to moved files stop working
+- **OneDrive, iCloud:** online-only files are downloaded when compared
