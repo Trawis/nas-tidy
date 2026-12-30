@@ -17,6 +17,7 @@ from storage import paths
 from version import VERSION
 
 DAY = 24 * 3600
+PERIODS = ("0", "1", "7", "30")
 COPIED = ("login.json", "folders.json", "rclone.conf")
 FOLDER = Path(core.CONFIG) / "update"
 PROGRAM = Path(os.path.realpath(sys.executable))
@@ -27,8 +28,9 @@ _asking = threading.Lock()
 _tried = 0
 
 
-def on():
-    return core.get_setting("updates") != "0"
+def period():
+    days = core.get_setting("updates", "1")
+    return days if days in PERIODS else "1"
 
 
 def automatic():
@@ -91,10 +93,11 @@ def _check_quietly():
 
 def newer():
     global _tried
-    if not on():
+    days = int(period())
+    if not days:
         return ""
     now = time.time()
-    if not 0 <= now - _found().get("checked", 0) < DAY and not 0 <= now - _tried < DAY:
+    if not 0 <= now - _found().get("checked", 0) < days * DAY and not 0 <= now - _tried < DAY:
         _tried = now
         threading.Thread(target=_check_quietly, daemon=True).start()
     return _higher()

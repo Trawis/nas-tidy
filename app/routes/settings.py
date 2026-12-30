@@ -45,7 +45,7 @@ def get_settings():
         "outline": outline(),
         "jd_base": core.get_setting("jd_base", ""),
         "preview": preview.on(),
-        "updates": updates.on(),
+        "updates": updates.period(),
         "auto_update": updates.automatic(),
         "language": i18n.language(),
         "languages": i18n.languages(),
@@ -69,6 +69,8 @@ def put_settings(body: Settings):
         new["jd_base"] = storage.typed_path(new["jd_base"])
     if "quarantine" in new:
         plans.set_quarantine(new["quarantine"])
+    if new.get("updates", "1") not in updates.PERIODS:
+        raise ValueError(tr("settings.period_required"))
     if new.get("auto_update") == "1" and (why := updates.problem()):
         raise ValueError(why)
     for k in ("exclude", "rules", "outline", "jd_base", "setup", "preview", "updates", "auto_update", "login_hint"):

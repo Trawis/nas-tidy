@@ -72,7 +72,7 @@ Files are not moved into or out of a cloud.
 - Leave out folders of photo apps, Radarr, Sonarr and torrents: they lose track of moved files
 - Don't open the port to the internet, use a VPN
 - Without a login, everyone in your network can move files
-- Once a day the app asks GitHub for the newest version. Off: **Settings → Updates**. It installs nothing unless you say so
+- The app asks GitHub for the newest version, once a day unless you change that in **Settings → Updates**. It installs nothing unless you say so
 - Restore: copy a file from `config/backup` to `config/restore.db`, restart, scan
 
 ## License

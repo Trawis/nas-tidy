@@ -32,7 +32,7 @@ function showSettings() {
   [$("#setExclude").value, $("#setQName").value] = setShown;
   setQName(settings.quarantine[0]);
   $("#setPreview").checked = settings.preview;
-  $("#setUpdates").checked = settings.updates;
+  $("#setUpdates").value = settings.updates;
   $("#setAuto").checked = settings.auto_update;
   $("#setLanguageBox").classList.toggle("hidden", settings.languages.length < 2);
   $("#setLanguage").innerHTML = settings.languages

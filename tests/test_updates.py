@@ -263,6 +263,19 @@ def test_a_failed_download_is_shown_and_keeps_the_previous_version(net):
     assert (now["result"]["step"], now["result"]["to"], now["previous"]) == ("failed", "9.0.0", "0.9.0")
 
 
+@pytest.mark.parametrize(
+    "days, age, asks", [("1", 2, True), ("7", 2, False), ("7", 8, True), ("30", 8, False), ("0", 99, False)]
+)
+def test_check_period(net, monkeypatch, days, age, asks):
+    asked = threading.Event()
+    monkeypatch.setattr(updates, "_check_quietly", asked.set)
+    monkeypatch.setattr(updates, "_tried", 0)
+    core.set_setting("updates", days)
+    core.set_setting("update_found", json.dumps({"checked": time.time() - age * 86400}))
+    updates.newer()
+    assert asked.wait(0.3) == asks
+
+
 def test_check_now_works_without_the_daily_check(net):
     core.set_setting("updates", "0")
     updates.check()

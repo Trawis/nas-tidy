@@ -10,6 +10,7 @@ All notable changes to NAS Tidy are listed here. The format is based on [Keep a 
 
 - **Settings → Updates:** check now, release notes, install a new version, go back to the previous one. For the Linux and Windows programs, with a login.
 - Automatic installation of updates, off unless turned on.
+- How often to check for updates: daily, weekly, monthly or never.
 - Updates for a Linux service whose program belongs to root: `--install-updater`, see [Linux service](docs/linux-service.md).
 
 ### Changed

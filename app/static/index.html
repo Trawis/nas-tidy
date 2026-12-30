@@ -363,7 +363,9 @@
     <details id="updNotes" class="hidden"><summary>{{updates.release_notes}}</summary>
       <pre class="log" tabindex="0" aria-label="{{updates.release_notes}}"></pre>
       <a target="_blank" rel="noopener noreferrer">GitHub</a></details>
-    <label class="check"><input type="checkbox" id="setUpdates"> {{settings.check_updates}}</label>
+    <label>{{settings.check_updates}} <select id="setUpdates">
+      <option value="0">{{settings.never}}</option><option value="1">{{settings.daily}}</option>
+      <option value="7">{{settings.weekly}}</option><option value="30">{{settings.monthly}}</option></select></label>
     <label class="check"><input type="checkbox" id="setAuto"> {{updates.automatic}}</label>
   </div>
   <div class="panel">

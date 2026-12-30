@@ -2,7 +2,7 @@ import { $, api, esc, post, when } from "./base.js";
 import { tr } from "./i18n.js";
 import { act, guard, toast } from "./ui.js";
 import { startJob } from "./shell.js";
-import { takeSettings } from "./store.js";
+import { settings, takeSettings } from "./store.js";
 
 const updateRow = (title, text, button = "") =>
   `<div class="item"><span class="grow"><b>${esc(title)}</b><br><span class="muted small">${esc(text)}</span></span>${button}</div>`;
@@ -38,17 +38,23 @@ export function showUpdates(u) {
 }
 $("#updRows").onclick = e => e.target.dataset.update && startJob("/api/updates/" + e.target.dataset.update);
 act($("#updCheck"), async () => showUpdates(await post("/api/updates/check")));
-for (const [box, key] of [
-  ["#setUpdates", "updates"],
-  ["#setAuto", "auto_update"],
-])
-  $(box).onchange = e =>
-    guard(async () => {
-      try {
-        takeSettings(await api("/api/settings", { method: "PUT", body: { [key]: e.target.checked ? "1" : "0" } }));
-      } catch (err) {
-        e.target.checked = !e.target.checked;
-        throw err;
-      }
-      toast(tr("common.saved"));
-    });
+$("#setUpdates").onchange = e =>
+  guard(async () => {
+    try {
+      takeSettings(await api("/api/settings", { method: "PUT", body: { updates: e.target.value } }));
+    } catch (err) {
+      e.target.value = settings.updates;
+      throw err;
+    }
+    toast(tr("common.saved"));
+  });
+$("#setAuto").onchange = e =>
+  guard(async () => {
+    try {
+      takeSettings(await api("/api/settings", { method: "PUT", body: { auto_update: e.target.checked ? "1" : "0" } }));
+    } catch (err) {
+      e.target.checked = !e.target.checked;
+      throw err;
+    }
+    toast(tr("common.saved"));
+  });

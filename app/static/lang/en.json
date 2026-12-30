@@ -1057,7 +1057,12 @@
     "account_removed": "Account removed",
     "changed_another_window_copy": "Changed in another window, reload the page",
     "updates": "Updates",
-    "check_updates": "Check for updates"
+    "check_updates": "Check for updates",
+    "never": "Never",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "period_required": "Unknown period"
   },
   "updates": {
     "check_now": "Check now",
