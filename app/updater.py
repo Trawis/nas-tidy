@@ -236,9 +236,10 @@ def _put(new, program):
 
 
 def switch(home, program, new, old, version, start, stop, answers, back=False):
-    kept = _keep(program, home)
-    save(home, step="installing", to=version, error="", previous="", sha256=kept, **{"from": old})
+    kept = ""
     try:
+        kept = _keep(program, home)
+        save(home, step="installing", to=version, error="", previous="", sha256=kept, **{"from": old})
         stop()
         _put(new, program)
         start()
@@ -250,14 +251,17 @@ def switch(home, program, new, old, version, start, stop, answers, back=False):
         return ""
     with contextlib.suppress(Exception):
         stop()
-    if _sha(program) != kept:
+    if kept and _sha(program) != kept:
         _put(_copy(home, program.parent), program)
-    save(home, step="failed", error=problem, skip=version)
+    shutil.rmtree(new.parent, ignore_errors=True)
+    with contextlib.suppress(OSError):
+        save(home, step="returned", to=version, error=problem, skip=version, **{"from": old})
     with contextlib.suppress(Exception):
         start()
         if answers(old):
             return problem
-    save(home, error=f"{problem}. {tr('updates.didnt_start', version=old)}")
+    with contextlib.suppress(OSError):
+        save(home, error=f"{problem}. {tr('updates.didnt_start', version=old)}")
     return problem
 
 
@@ -349,7 +353,7 @@ def connected():
 def to_restore(config):
     copy = Path(config) / "update" / "tidy.db"
     state = load(HOME if connected() else copy.parent)
-    return copy if state.get("step") == "failed" and state.get("from") == VERSION and copy.is_file() else None
+    return copy if state.get("step") == "returned" and state.get("from") == VERSION and copy.is_file() else None
 
 
 def _trusted(path):
@@ -363,10 +367,11 @@ def _trusted(path):
     return program
 
 
-def _systemctl(*args):
-    return subprocess.run(
-        ["systemctl", *args], check=True, capture_output=True, text=True, timeout=300, env=environment()
-    ).stdout
+def _systemctl(*args, ok=(0,)):
+    r = subprocess.run(["systemctl", *args], capture_output=True, text=True, timeout=300, env=environment())
+    if r.returncode not in ok:
+        raise subprocess.CalledProcessError(r.returncode, r.args, r.stdout, r.stderr)
+    return r.stdout
 
 
 def serve_request():
@@ -395,7 +400,7 @@ def serve_request():
         except UpdateError:
             shutil.rmtree(new.parent, ignore_errors=True)
             raise
-    except (OSError, ValueError, KeyError, TypeError) as e:
+    except Exception as e:
         print(f"Update failed: {e}", file=sys.stderr)
         save(HOME, step="failed", to=version, error=str(e))
         return
@@ -413,7 +418,7 @@ def serve_request():
         version,
         start,
         lambda: _systemctl("stop", service),
-        lambda v: running(INBOX, v),
+        lambda v: running(INBOX, v, lambda: _systemctl("is-failed", service, ok=(0, 1)).strip() != "failed"),
         back=wanted == "rollback",
     )
     print(problem or f"NAS Tidy {old} -> {version}", file=sys.stderr)

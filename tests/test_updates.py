@@ -241,8 +241,31 @@ def test_a_version_that_fails_is_taken_back(net, home):
     problem, did = change(home, program, False)
     state = updater.load(home)
     assert problem and did == ["stop", NEW, "stop", b"old"] and program.read_bytes() == b"old"
-    assert (state["step"], state["skip"], state["previous"]) == ("failed", "9.0.0", "")
+    assert (state["step"], state["skip"], state["previous"]) == ("returned", "9.0.0", "")
     assert os.listdir(program.parent) == ["nas-tidy-linux"]
+
+
+def test_a_full_disk_before_the_change_starts_the_old_version_again(net, home, monkeypatch):
+    monkeypatch.setattr(updater, "_keep", lambda *_: (_ for _ in ()).throw(OSError(28, "full")))
+    problem, did = change(home, net["program"], True)
+    assert problem and did == ["stop", b"old"] and updater.load(home)["step"] == "returned"
+
+
+def test_a_failed_download_is_shown_and_keeps_the_previous_version(net):
+    updates._save_copies()
+    (updates.FOLDER / "previous").write_bytes(b"older")
+    updater.save(updates.FOLDER, step="done", previous="0.9.0", sha256="x", **{"from": "0.9.0", "to": core.VERSION})
+    net["file"] = NEW[:-5]
+    updates.install()
+    wait()
+    now = updates.info()
+    assert (now["result"]["step"], now["result"]["to"], now["previous"]) == ("failed", "9.0.0", "0.9.0")
+
+
+def test_check_now_works_without_the_daily_check(net):
+    core.set_setting("updates", "0")
+    updates.check()
+    assert updates.info()["newer"] == "9.0.0" and not updates.newer()
 
 
 def test_going_back_isnt_undone_by_the_next_automatic_update(net, home):
@@ -251,7 +274,7 @@ def test_going_back_isnt_undone_by_the_next_automatic_update(net, home):
     assert updater.load(home)["skip"] == "9.0.0" and updater.load(home)["previous"] == "9.0.0"
 
 
-@pytest.mark.parametrize("step, comes_back", [("failed", True), ("done", False)])
+@pytest.mark.parametrize("step, comes_back", [("returned", True), ("failed", False), ("done", False)])
 def test_database_comes_back_only_after_a_failed_update(net, monkeypatch, step, comes_back):
     core.set_setting("rules", "before")
     updates._save_copies()

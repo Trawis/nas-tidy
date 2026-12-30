@@ -10,6 +10,7 @@ from pathlib import Path
 
 import auth
 import core
+import storage
 import updater
 from i18n import tr
 from storage import paths
@@ -74,11 +75,9 @@ def _found():
 
 
 def check():
-    global _tried
     with _asking:
         if 0 <= time.time() - _found().get("checked", 0) < 60:
             return
-        _tried = time.time()
         found = updater.latest()
         core.set_setting("update_found", json.dumps(found | {"checked": time.time()}))
 
@@ -91,12 +90,18 @@ def _check_quietly():
 
 
 def newer():
+    global _tried
     if not on():
         return ""
-    found, now = _found(), time.time()
-    if not 0 <= now - found.get("checked", 0) < DAY and not 0 <= now - _tried < DAY:
+    now = time.time()
+    if not 0 <= now - _found().get("checked", 0) < DAY and not 0 <= now - _tried < DAY:
+        _tried = now
         threading.Thread(target=_check_quietly, daemon=True).start()
-    version = found.get("version", "")
+    return _higher()
+
+
+def _higher():
+    version = _found().get("version", "")
     return version if updater.number(version) > updater.number(VERSION) else ""
 
 
@@ -109,7 +114,7 @@ def info():
         "notes": found.get("notes", ""),
         "page": f"{updater.RELEASES}/tag/v{found['version']}" if found else updater.RELEASES,
         "checked": found.get("checked"),
-        "newer": newer(),
+        "newer": _higher(),
         "method": method(),
         "problem": problem(),
         "previous": before if not problem() and not _too_new() else "",
@@ -144,14 +149,25 @@ def _save_copies():
 
 def install():
     _allowed()
-    core.start_job("update", _install)
+    core.start_job("update", _noted, _install)
 
 
 def rollback():
     _allowed()
     if not info()["previous"]:
         raise ValueError(tr("updates.no_previous"))
-    core.start_job("update", _rollback)
+    core.start_job("update", _noted, _rollback)
+
+
+def _noted(job, run):
+    try:
+        run(job)
+    except (OSError, ValueError, RuntimeError) as e:
+        if method() == "program" and not job["cancel"]:
+            FOLDER.mkdir(mode=0o700, exist_ok=True)
+            to = "" if run is _rollback else _higher()
+            updater.save(FOLDER, step="failed", to=to, error=storage.plain_error(e), **{"from": VERSION})
+        raise
 
 
 def _install(job):
@@ -220,7 +236,7 @@ def _ask(wanted, job, version):
     end = time.monotonic() + 2 * updater.SLOWEST
     while time.monotonic() < end:
         state = updater.load(updater.HOME)
-        if state.get("step") == "failed":
+        if state.get("step") in ("failed", "returned"):
             raise RuntimeError(state.get("error"))
         if state.get("step") == "current":
             job["message"] = tr("updates.up_to_date")
@@ -233,10 +249,11 @@ def begin(stop):
     global restart
     restart = stop
     state = updater.last(_home())
-    if state.get("step") == "failed":
+    if state.get("step") == "returned" and state.get("from") == VERSION:
         core.log.warning("Update to %s failed: %s", state.get("to"), state.get("error"))
-        if state.get("from") == VERSION:
-            (FOLDER / "tidy.db").unlink(missing_ok=True)
+        (FOLDER / "tidy.db").unlink(missing_ok=True)
+    elif state.get("step") == "done" and time.time() - state.get("time", 0) < 600:
+        core.log.info("Update from %s to %s done", state.get("from"), state.get("to"))
     if method() == "program":
         updater.clean_up(PROGRAM.parent)
     if method() in ("program", "service"):

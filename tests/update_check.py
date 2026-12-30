@@ -130,7 +130,7 @@ def run(github, app, old, new, program, broken, state):
         app.call("POST", "/api/updates/install")
         time.sleep(3)
         app.wait(was, 200)
-        after = finished(app, state, "failed")
+        after = finished(app, state, "returned")
         assert after["result"]["error"] and after["installed"] == was and not after["previous"], after
         assert "before" in app.call("GET", "/api/settings")["outline"] and same(program, old)
         print("  broken version taken back, database restored: ok")

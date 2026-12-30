@@ -85,4 +85,4 @@ One previous version, until the next update, for **Go back**. Next to it, in `up
 - **Go back** isn't offered if the newer version has changed the format of the database
 - Your files are never part of it
 
-Log: `journalctl -u nas-tidy-updater`
+Log: `journalctl -u nas-tidy-updater`. Behind a proxy: `sudo systemctl edit nas-tidy-updater.service` and add `[Service]` with `Environment=HTTPS_PROXY=http://…`

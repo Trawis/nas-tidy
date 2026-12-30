@@ -23,7 +23,7 @@ export function showUpdates(u) {
       [u.latest, u.latest && !u.newer ? tr("updates.up_to_date") : "", checked].filter(Boolean).join(" · "),
       u.newer && !u.problem ? job("install", tr("updates.update_now"), true) : "",
     ) +
-    (r.step === "done" || r.step === "failed"
+    (["done", "failed", "returned"].includes(r.step)
       ? updateRow(
           tr("updates.last_update"),
           r.step === "done"
