@@ -82,6 +82,7 @@ One previous version, until the next update, for **Go back**. Next to it, in `up
 
 - Going back keeps everything you changed since the update
 - The copies come back by themselves only if an update fails and the old version can't read the database any more. The newer database stays as `newer-<date>.db`
+- **Go back** isn't offered if the newer version has changed the format of the database
 - Your files are never part of it
 
 Log: `journalctl -u nas-tidy-updater`

@@ -240,7 +240,7 @@ def as_program(old, new, top):
 
 def as_service(old, new, top):
     top.chmod(0o755)
-    github, port, folder = GitHub(top), free_port(), Path("/opt") / SERVICE
+    github, port, folder = GitHub(top), free_port(), Path("/var/lib") / SERVICE
     github.offer(version_of(new), new)
     unit, drop = Path(f"/etc/systemd/system/{SERVICE}.service"), Path(f"/etc/systemd/system/{SERVICE}.service.d")
     more = Path("/etc/systemd/system/nas-tidy-updater.service.d")
@@ -252,6 +252,7 @@ def as_service(old, new, top):
     try:
         for d in (folder, drop, more, top / "files", top / "config"):
             d.mkdir()
+            d.chmod(0o755)
         for d in (top / "files", top / "config"):
             shutil.chown(d, USER)
         (top / "files/a.txt").write_text("a")

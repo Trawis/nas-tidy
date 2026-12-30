@@ -51,6 +51,8 @@ def problem():
     if not updater.asset():
         return tr("updates.not_here")
     if how == "program" and not os.access(PROGRAM.parent, os.W_OK):
+        if "INVOCATION_ID" in os.environ:
+            return tr("updates.read_only_service", folder=PROGRAM.parent, program=PROGRAM)
         return tr("updates.read_only", folder=PROGRAM.parent)
     return "" if auth.on() else tr("updates.needs_login")
 

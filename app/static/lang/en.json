@@ -1083,6 +1083,7 @@
     "with_package": "Update with your package manager",
     "not_here": "Automatic only with the Linux and Windows programs",
     "read_only": "No write access to {folder}",
+    "read_only_service": "No write access to {folder}. Linux service: sudo {program} --install-updater nas-tidy.service",
     "needs_login": "Set up a login first",
     "no_release": "No release found",
     "no_file": "{version} has no file for this system",
