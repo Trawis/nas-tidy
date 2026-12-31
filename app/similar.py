@@ -55,9 +55,25 @@ def fits(memory):
     return memory < min(1 << 30, _room() - (30 << 20))
 
 
-def look(path):
+def shape(im):
     from PIL import Image
 
+    small = im.copy()
+    small.thumbnail((128, 128))
+    across, down = (im.resize(size, Image.Resampling.LANCZOS).tobytes() for size in ((9, 8), (8, 9)))
+    count = small.histogram()
+    if (
+        max(across) - min(across) < 8
+        or max(sum(count[i : i + 16]) for i in range(241)) > 0.55 * small.width * small.height
+    ):
+        return None
+    bits = [across[y * 9 + x + 1] > across[y * 9 + x] for y in range(8) for x in range(8)] + [
+        down[y * 8 + x + 8] > down[y * 8 + x] for y in range(8) for x in range(8)
+    ]
+    return sum(b << i for i, b in enumerate(b for k in range(8) for b in bits[k::8]))
+
+
+def look(path):
     try:
         with core.pillow().open(path) as im:
             (w, h), exif = im.size, exif_of(im)
@@ -70,27 +86,16 @@ def look(path):
                 full, im = im, im.convert("L")
                 full.close()
                 im.thumbnail((256, 256))
-            im = im.transpose(turn) if turn is not None else im
-            small = im.copy()
-            small.thumbnail((128, 128))
-            across, down = (im.resize(size, Image.Resampling.LANCZOS).tobytes() for size in ((9, 8), (8, 9)))
+            seen = shape(im.transpose(turn) if turn is not None else im)
     except (FileNotFoundError, PermissionError):
         raise
     except Exception:
         return "!"
-    count = small.histogram()
-    if (
-        max(across) - min(across) < 8
-        or max(sum(count[i : i + 16]) for i in range(241)) > 0.55 * small.width * small.height
-    ):
+    if seen is None:
         return "-"
-    bits = [across[y * 9 + x + 1] > across[y * 9 + x] for y in range(8) for x in range(8)] + [
-        down[y * 8 + x + 8] > down[y * 8 + x] for y in range(8) for x in range(8)
-    ]
-    bits = [b for k in range(8) for b in bits[k::8]]
     if turn in (2, 4, 5, 6):
         w, h = h, w
-    return f"{sum(b << i for i, b in enumerate(bits)):032x} {w}x{h}{camera}"
+    return f"{seen:032x} {w}x{h}{camera}"
 
 
 def _look(row):
@@ -133,7 +138,7 @@ def find(con, job):
         raise RuntimeError(tr("common.run_scan_overview_page_first"))
     job["cancellable"] = True
     if core.get_setting("look_rules") != RULES:
-        con.execute("UPDATE files SET look=NULL")
+        con.execute("UPDATE files SET look=NULL WHERE kind='image'")
         con.execute("INSERT OR REPLACE INTO settings(key,value) VALUES('look_rules',?)", (RULES,))
         con.commit()
     in_project = core.project_check(con)
@@ -198,8 +203,9 @@ def find(con, job):
 
 
 @core.with_db
-def groups(con, limit=20, offset=0):
-    lists = json.loads(core.get_setting("similar", "[]")) if core.get_setting("look_rules") == RULES else []
+def groups(con, limit=20, offset=0, name="similar", rules=("look_rules", RULES)):
+    searched = bool(core.get_setting(f"{name}_at")) and core.get_setting(rules[0]) == rules[1]
+    lists = json.loads(core.get_setting(name, "[]")) if searched else []
     rows = {}
     for r in con.execute(
         "SELECT path,size,mtime,look FROM files WHERE look IN (SELECT value FROM json_each(?)) ORDER BY path",
@@ -208,10 +214,18 @@ def groups(con, limit=20, offset=0):
         rows.setdefault(f"{r['look']}|{r['size']}", r)
     left = [g for keys in lists if len(g := [rows[k] for k in keys if k in rows]) > 1]
     return {
-        "searched": bool(core.get_setting("similar_at")) and core.get_setting("look_rules") == RULES,
+        "searched": searched,
         "total": len(left),
         "groups": [
-            [{"path": r["path"], "size": r["size"], "mtime": r["mtime"], "pixels": r["look"].split(" ")[1]} for r in g]
+            [
+                {
+                    "path": r["path"],
+                    "size": r["size"],
+                    "mtime": r["mtime"],
+                    **dict(zip(("pixels", "seconds"), r["look"].split(" ")[1:])),
+                }
+                for r in g
+            ]
             for g in left[offset : offset + limit]
         ],
     }

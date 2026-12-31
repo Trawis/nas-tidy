@@ -134,6 +134,39 @@ flowchart TD
 
 Code: [`look`](../app/similar.py), [`group`](../app/similar.py)
 
+## Similar videos
+
+Same length first, then what 8 moments look like. Nothing is selected for you.
+
+```mermaid
+flowchart TD
+  A(["A video"])
+  A --> B
+  B["Measure its length and size"]
+  B --> C
+  C{{"Another one as long, within 1 second or 0.2%?"}}
+  C -->|no| C1["left out"]
+  C -->|yes| D
+  D["Take 8 pictures, spread over the video"]
+  D --> E
+  E["Fingerprint each one, as with photos"]
+  E --> F
+  F{{"3 or more usable? Dark or plain ones don't count"}}
+  F -->|no| F1["left out"]
+  F -->|yes| G
+  G{{"3 of 4 pictures with 14 or fewer bits different?"}}
+  G -->|no| G1["not similar"]
+  G -->|yes| H
+  H(["A group, best video first"])
+```
+
+| Two videos | Different bits per picture | Result |
+|---|---|---|
+| Original and a smaller, brighter or older format | 3, at most 24 | **similar** |
+| Two scenes of one film, as long | 37 or more | not similar |
+
+Code: [`look`](../app/videos.py), [`alike`](../app/videos.py)
+
 ## File date
 
 For folders such as 2023/2023-07 and dates in names.
