@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -r requirements-dev.txt
+      - run: pip install --require-hashes -r requirements.txt -r requirements-dev.txt
       - run: ruff check .
       - run: python -m pytest -q tests
       - run: python tests/program_check.py sh start.sh
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: pip install -r requirements-dev.txt
+      - run: pip install --require-hashes -r requirements.txt -r requirements-dev.txt
       - run: python3 demo/build.py && python3 demo/pages.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -71,6 +71,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       VERSION: ${{ needs.tests.outputs.release }}
     steps:
@@ -79,7 +81,7 @@ jobs:
           persist-credentials: false
       - name: Build
         run: |
-          docker run --rm -v "$PWD:/src" -w /src quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1 sh build.sh
+          docker run --rm -v "$PWD:/src" -w /src quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1@sha256:70ef1f19865cfe172f19bc340a8937d119f29a00822803ae3f1880a6e5ae4de7 sh build.sh
           mkdir files
           cp dist/nas-tidy files/nas-tidy-linux
           cp dist/third-party-licenses.txt files/
@@ -91,10 +93,13 @@ jobs:
       - name: Update to a made-up newer version
         run: |
           sed -i 's/".*"/"9999.0.0"/' app/version.py
-          docker run --rm -v "$PWD:/src" -w /src quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1 sh build.sh
+          docker run --rm -v "$PWD:/src" -w /src quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1@sha256:70ef1f19865cfe172f19bc340a8937d119f29a00822803ae3f1880a6e5ae4de7 sh build.sh
           git checkout app/version.py
           python3 tests/update_check.py files/nas-tidy-linux dist/nas-tidy
           sudo python3 tests/update_check.py files/nas-tidy-linux dist/nas-tidy --service
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: files/nas-tidy-linux
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -108,13 +113,15 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - shell: bash
         run: |
-          pipx install "$(grep ^uv requirements-build.txt)"
+          pipx install "uv==$(sed -n 's/^uv==\([0-9.]*\).*/\1/p' requirements-build.txt)"
           sh build.sh
       - run: python tests/program_check.py dist/nas-tidy.exe
       - name: Update to a made-up newer version
@@ -127,6 +134,9 @@ jobs:
           git checkout app/version.py
           python tests/update_check.py files/nas-tidy.exe dist/nas-tidy.exe
           mv files/nas-tidy.exe dist/
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/nas-tidy.exe
       - shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -139,12 +149,14 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: |
-          pipx install "$(grep ^uv requirements-build.txt)"
+          pipx install "uv==$(sed -n 's/^uv==\([0-9.]*\).*/\1/p' requirements-build.txt)"
           sh build.sh
           mkdir files
           mv dist/nas-tidy files/nas-tidy-macos
@@ -155,6 +167,9 @@ jobs:
           sh build.sh
           git checkout app/version.py
           python3 tests/update_check.py files/nas-tidy-macos dist/nas-tidy
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: files/nas-tidy-macos
       - env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.tests.outputs.release }}
@@ -193,13 +208,21 @@ jobs:
     permissions:
       contents: write
       packages: write
+      id-token: write
+      attestations: write
     env:
       VERSION: ${{ needs.tests.outputs.release }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: One image for both processors
+        id: image
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker buildx imagetools create -t "$IMAGE:$VERSION" -t "$IMAGE:latest" "$IMAGE:$VERSION-amd64" "$IMAGE:$VERSION-arm64"
+          echo "digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/trawis/nas-tidy
+          subject-digest: ${{ steps.image.outputs.digest }}
       - name: Publish the draft, which makes the tag
         run: gh release edit "v$VERSION" --draft=false --latest --repo "$GITHUB_REPOSITORY"

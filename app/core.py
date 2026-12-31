@@ -1,3 +1,4 @@
+import contextlib
 import datetime
 import errno
 import functools
@@ -95,13 +96,21 @@ class _Line(logging.Formatter):
         return super().formatMessage(record).replace("\n", "\\n").replace("\r", "\\r")
 
 
+class _Log(logging.handlers.RotatingFileHandler):
+    def _open(self):
+        f = open(self.baseFilename, self.mode, encoding=self.encoding, opener=lambda p, how: os.open(p, how, 0o600))
+        with contextlib.suppress(OSError):
+            os.chmod(self.baseFilename, 0o600)
+        return f
+
+
 def init_log():
     console = logging.StreamHandler()
     console.setLevel(logging.WARNING if paths.STANDALONE else logging.INFO)
     out = [console]
     try:
         os.makedirs(CONFIG, exist_ok=True)
-        out.append(logging.handlers.RotatingFileHandler(LOGFILE, maxBytes=1_000_000, backupCount=2, encoding="utf-8"))
+        out.append(_Log(LOGFILE, maxBytes=1_000_000, backupCount=2, encoding="utf-8"))
     except OSError:
         pass
     for h in out:

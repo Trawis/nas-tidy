@@ -53,6 +53,11 @@ async def bad_request(_, exc):
     return JSONResponse({"detail": storage.plain_error(exc)}, status_code=400)
 
 
+@app.exception_handler(OverflowError)
+async def too_large(_, exc):
+    return JSONResponse({"detail": tr("app.number_too_large")}, status_code=422)
+
+
 @app.exception_handler(RequestValidationError)
 async def bad_body(_, exc):
     e = exc.errors()[0]

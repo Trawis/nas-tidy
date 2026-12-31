@@ -2,7 +2,9 @@ import base64
 import hashlib
 import hmac
 import html
+import ipaddress
 import json
+import math
 import os
 import secrets
 import sqlite3
@@ -198,28 +200,35 @@ def notice():
 
 
 class Tries:
-    most = 10
+    most, forget = 10, 86400
 
-    def __init__(self, wait):
-        self.wait, self.seen = wait, {}
+    def __init__(self, wait, longest):
+        self.wait, self.longest, self.seen = wait, longest, {}
 
     def _of(self, who):
-        last, tried = self.seen.get(who, (0, set()))
-        return tried if time.monotonic() - last <= self.wait else set()
+        last, tried, until = self.seen.get(who, (0, set(), 0))
+        return (tried, until) if time.monotonic() - last <= self.forget else (set(), 0)
 
-    def locked(self, who):
-        return len(self._of(who)) >= self.most
+    def minutes(self, who):
+        return max(0, math.ceil((self._of(who)[1] - time.monotonic()) / 60))
 
     def wrong(self, who, value):
-        tried = self._of(who)
-        if _hash(value) not in tried:
-            if len(self.seen) > 1000:
-                self.seen.clear()
-            self.seen[who] = (time.monotonic(), tried | {_hash(value)})
+        tried, until = self._of(who)
+        if _hash(value) in tried:
+            return
+        tried, now = tried | {_hash(value)}, time.monotonic()
+        if len(tried) >= self.most:
+            until = now + min(self.longest, self.wait * 2 ** min(len(tried) - self.most, 20))
+        if len(self.seen) > 1000:
+            self.seen = dict(sorted(self.seen.items(), key=lambda x: x[1][0])[500:])
+        self.seen[who] = now, tried, until
+
+    def right(self, who):
+        self.seen.pop(who, None)
 
 
-_passwords = Tries(60)
-_codes = Tries(900)
+_passwords = Tries(60, 900)
+_codes = Tries(900, 3600)
 _checking = threading.Lock()
 _queue = threading.BoundedSemaphore(8)
 _basic_ok = ""
@@ -227,6 +236,14 @@ _basic_ok = ""
 
 def _who(request):
     return request.client.host if request.client else ""
+
+
+def _from(request):
+    try:
+        ip = ipaddress.ip_address(_who(request).partition("%")[0])
+    except ValueError:
+        return _who(request)
+    return str(ipaddress.ip_network((ip, 64), strict=False)) if ip.version == 6 else str(ip)
 
 
 def _scrypt(pw, salt):
@@ -242,17 +259,18 @@ def _is_password(pw):
 
 def _wrong_password(request, pw):
     global _basic_ok
-    who = _who(request)
+    who = _from(request)
     if not _queue.acquire(blocking=False):
         return tr("login.too_many_logins_once"), 429
     try:
         with _checking:
-            if _passwords.locked(who):
-                return tr("login.too_many_wrong_passwords"), 429
+            if minutes := _passwords.minutes(who):
+                return tr("login.too_many_wrong_passwords", n=minutes), 429
             if secrets.compare_digest(_hash(pw), _basic_ok) or _is_password(pw):
                 _basic_ok = _hash(pw)
+                _passwords.right(who)
                 return None
-            core.log.warning("Wrong password from %s", who)
+            core.log.warning("Wrong password from %s", _who(request))
             _passwords.wrong(who, pw)
         return tr("login.wrong_password"), 401
     finally:
@@ -480,12 +498,13 @@ def login(request, body):
         if not code:
             return _json(tr("login.enter_code_authenticator_app"), 401, code=True)
         with _checking:
-            if _codes.locked(""):
-                return _json(tr("login.too_many_wrong_codes"), 429, code=True)
+            if minutes := _codes.minutes(""):
+                return _json(tr("login.too_many_wrong_codes", n=minutes), 429, code=True)
             if not _is_code(secret, code):
                 core.log.warning("Wrong code from %s", _who(request))
                 _codes.wrong("", code)
                 return _json(tr("login.wrong_code_each_code"), 401, code=True)
+            _codes.right("")
     return _start(request, JSONResponse({"ok": True}))
 
 
