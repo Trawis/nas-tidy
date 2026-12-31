@@ -14,10 +14,14 @@ from storage.cloud import _NO_WINDOW
 
 VERSION = "9.1"
 FILES = {
-    ("linux", "x86_64"): ("linux-x64", 1, ""),
-    ("linux", "aarch64"): ("linux-arm64", 1, ""),
-    ("win32", "amd64"): ("windows-x64.exe", 1, ""),
-    ("darwin", "arm64"): ("macos-arm64", 1, ""),
+    ("linux", "x86_64"): ("linux-x64", 24398432, "7ea19000e70235a3899abe3e26b6df1a40380472c635a4e2aff20fc608937dda"),
+    ("linux", "aarch64"): ("linux-arm64", 18488408, "da68374589ecbf748973af2ef65f88706e0bc40484146868fb0ef3f294f4a9df"),
+    ("win32", "amd64"): (
+        "windows-x64.exe",
+        23402496,
+        "4825adb410a578447959e2a626b7567db8727bca6571fda0a6f317f1fe35b366",
+    ),
+    ("darwin", "arm64"): ("macos-arm64", 16353208, "ebd8a13056d46f1d313578ea82179f87a033f28df4bae4e34d4c16077c1bcc15"),
 }
 HOME = Path(core.CONFIG) / "ffmpeg"
 
