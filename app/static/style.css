@@ -956,8 +956,8 @@ dialog.pick .item .p {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-#dupes:not([data-view="like"]) .like,
-#dupes[data-view="like"] .same {
+#dupes:not([data-view="like"], [data-view="film"]) .like,
+#dupes:is([data-view="like"], [data-view="film"]) .same {
   display: none;
 }
 .seg {

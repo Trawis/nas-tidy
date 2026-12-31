@@ -66,6 +66,7 @@ Files are not moved into or out of a cloud.
 ## Optional
 
 - **Login:** password, authenticator app, Google, GitHub or OpenID Connect. Locked out: delete `config/login.json`, restart. Behind a proxy: pass `Host` and `X-Forwarded-Proto`. Other settings: `APP_PASSWORD`, `ALLOWED_HOSTS`
+- **Similar videos:** need [FFmpeg](https://ffmpeg.org/download.html), which you [install yourself](docs/manual.md#similar-videos)
 - **Movies & TV:** names for Plex, Jellyfin, Emby and Kodi, with [IMDb](https://www.imdb.com), [TMDB](https://www.themoviedb.org), [TheTVDB](https://thetvdb.com), [TVmaze](https://www.tvmaze.com) or [OMDb](https://www.omdbapi.com). Only titles, years, seasons and IDs are sent
 - **AI:** suggests folders and names, with [Ollama](https://ollama.com), [LM Studio](https://lmstudio.ai), Claude Code, Codex, OpenCode or llm. Gets file names and, if allowed, the start of documents. For a NAS: `nas-tidy.exe --ai claude` on your computer
 

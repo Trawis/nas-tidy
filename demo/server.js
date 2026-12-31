@@ -323,6 +323,7 @@ const demo = (() => {
     copy(p, `${d}/${n.replace(".jpg", " (1).jpg")}`, 50);
   }
   copy("video/Family/2021 Wedding Anna and Mark.mp4", "homes/anna/Drive/Wedding/Wedding copy.mp4", 700);
+  add("homes/mark/Downloads/wedding small.mp4", 212 * MB, 650);
   copy("video/Family/2019 Summer at the beach.mp4", "homes/mark/Desktop/Summer at the beach.mp4", 800);
   copy("homes/anna/Drive/Documents/Tax return 2022.pdf", "homes/anna/Drive/Unsorted/Tax return 2022 - Copy.pdf", 90);
   copy("homes/anna/Drive/Documents/Passport scan.pdf", "homes/mark/Downloads/Passport scan (1).pdf", 90);
@@ -1055,8 +1056,9 @@ const demo = (() => {
     }),
   });
 
-  let similar = false;
-  const likes = () => like.map(g => g.filter(p => disk.has(p))).filter(g => g.length > 1);
+  const similar = {},
+    LIKE = { image: like, video: [["video/Family/2021 Wedding Anna and Mark.mp4", "homes/mark/Downloads/wedding small.mp4"]] },
+    likes = kind => LIKE[kind].map(g => g.filter(p => disk.has(p))).filter(g => g.length > 1);
   const AIRED = {
     Dexter: Array(8).fill(12),
     Friends: [24, 24, 25],
@@ -1142,34 +1144,38 @@ const demo = (() => {
         },
       );
     },
-    "POST /api/similar/find": () => {
+    "POST /api/similar/find": q => {
       need();
-      const n = files().filter(f => kindOf(split(f.path)[1]) === "image").length;
+      const kind = q.kind || "image",
+        n = files().filter(f => kindOf(split(f.path)[1]) === kind).length,
+        step = kind === "image" ? "duplicates.step_1_2_looking" : "duplicates.step_1_2_measuring",
+        end = kind === "image" ? "duplicates.groups_similar_photos_found" : "duplicates.groups_similar_videos";
       return start(
         "similar",
         n,
         3,
-        i => (job.message = tr("duplicates.step_1_2_looking", { n: i + 1, total: n })),
+        i => (job.message = tr(step, { n: i + 1, total: n })),
         () => {
-          if (!job.cancel) similar = true;
-          job.message = job.cancel
-            ? tr("duplicates.stopped_what_read_far")
-            : tr("duplicates.groups_similar_photos_found", { n: likes().length });
+          if (!job.cancel) similar[kind] = true;
+          job.message = job.cancel ? tr("duplicates.stopped_what_read_far") : tr(end, { n: likes(kind).length });
         },
       );
     },
     "GET /api/similar": q => {
-      const a = similar ? likes() : [],
+      const kind = q.kind || "image",
+        a = similar[kind] ? likes(kind) : [],
         o = +q.offset || 0;
       return {
-        searched: similar,
+        searched: !!similar[kind],
+        ready: true,
         total: a.length,
         groups: a.slice(o, o + (+q.limit || 20)).map(g =>
           g.map(p => ({
             path: p,
             size: disk.get(p).size,
             mtime: disk.get(p).mtime,
-            pixels: /WA\d/.test(p) ? "1600x1200" : "4000x3000",
+            pixels: kind === "video" ? (/small/.test(p) ? "640x360" : "3840x2160") : /WA\d/.test(p) ? "1600x1200" : "4000x3000",
+            seconds: 912,
           })),
         ),
       };

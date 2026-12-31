@@ -237,6 +237,30 @@
     "what_next": "Next"
   },
   "duplicates": {
+    "similar_videos": "Similar videos",
+    "find_similar_videos": "Find similar videos",
+    "no_similar_videos_found": "No similar videos",
+    "needs_ffmpeg": "Needs FFmpeg",
+    "step_1_2_measuring": "Step 1 of 2: measuring video {n} of {total}",
+    "step_2_2_looking": "Step 2 of 2: looking at video {n} of {total}",
+    "videos": "{n} videos",
+    "groups_similar_videos": {
+      "one": "{n} group of similar videos",
+      "other": "{n} groups of similar videos"
+    },
+    "videos_cant_read": {
+      "one": "{n} video not readable",
+      "other": "{n} videos not readable"
+    },
+    "videos_cloud_left_out": "Cloud videos left out",
+    "remove_videos": {
+      "one": "Remove {n} video ({size})",
+      "other": "Remove {n} videos ({size})"
+    },
+    "similar_videos_files": {
+      "one": "Similar videos: {n} file",
+      "other": "Similar videos: {n} files"
+    },
     "keep_label": "Keep",
     "suggested": "Suggested",
     "oldest": "Oldest",

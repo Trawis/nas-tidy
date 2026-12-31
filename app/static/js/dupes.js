@@ -63,7 +63,9 @@ $("#dupIn").onclick = async () => {
 };
 $("#dupKind").onchange = () => guard(loaders.dupes);
 $("#dupMore").onclick = more("#dupList", loadDupes);
-loaders.dupes = () => ($("#dupes").dataset.view === "like" ? loadSimilar(false) : loadDupes(false));
+const similarView = () => ["like", "film"].includes($("#dupes").dataset.view),
+  films = () => $("#dupes").dataset.view === "film";
+loaders.dupes = () => (similarView() ? loadSimilar(false) : loadDupes(false));
 document.querySelectorAll("#dupes .seg button").forEach(
   b =>
     (b.onclick = () => {
@@ -200,7 +202,12 @@ act($("#dupPlanAuto"), async () => {
   planMade(await makePlan("/api/plans/dupes-auto", { ...dupFilter(), keep: Object.values(dupKeep) }));
 });
 let simAsked = 0;
-$("#simFind").onclick = () => startJob("/api/similar/find");
+const clock = s => {
+  const t = Math.round(s),
+    two = n => String(n).padStart(2, "0");
+  return (t >= 3600 ? `${Math.floor(t / 3600)}:${two(Math.floor(t / 60) % 60)}` : Math.floor(t / 60)) + ":" + two(t % 60);
+};
+$("#simFind").onclick = () => startJob("/api/similar/find?kind=" + (films() ? "video" : "image"));
 $("#simMore").onclick = more("#simList", loadSimilar);
 $("#simOn").onclick = () =>
   guard(async () => {
@@ -210,26 +217,33 @@ $("#simOn").onclick = () =>
   });
 async function loadSimilar(append) {
   const list = $("#simList"),
+    film = films(),
     limit = Math.max(20, list.children.length + (append ? 20 : 0)),
     asked = ++simAsked;
-  const [d, st] = await Promise.all([api(`/api/similar?limit=${limit}`), api("/api/status")]);
+  const [d, st] = await Promise.all([api(`/api/similar?limit=${limit}&kind=${film ? "video" : "image"}`), api("/api/status")]);
   if (asked !== simAsked) return;
   const was = new Set(ticked("#simList"));
   state.appStatus = st;
   const busy = st.job.running && st.job.name === "similar";
   $("#dupes").classList.toggle("noscan", !st.last_scan);
-  $("#simFind").classList.toggle("hidden", !st.last_scan);
+  $("#simFind").classList.toggle("hidden", !st.last_scan || !d.ready);
   $("#simFind").classList.toggle("primary", !d.searched);
-  $("#simFind").textContent = d.searched ? tr("duplicates.search_again") : tr("duplicates.find_similar_photos");
-  $("#simOff").classList.toggle("hidden", !d.total || st.preview);
-  $("#simSummary").textContent = busy
-    ? tr("common.searching")
-    : d.total
-      ? tr("duplicates.groups_similar_photos", { n: d.total }) +
-        (d.groups.length < d.total ? " · " + tr("duplicates.shown", { n: d.groups.length }) : "")
-      : d.searched
-        ? tr("duplicates.no_similar_photos_found")
-        : "";
+  $("#simFind").textContent = d.searched
+    ? tr("duplicates.search_again")
+    : film
+      ? tr("duplicates.find_similar_videos")
+      : tr("duplicates.find_similar_photos");
+  $("#simOff").classList.toggle("hidden", film || !d.total || st.preview);
+  $("#simSummary").textContent = !d.ready
+    ? tr("duplicates.needs_ffmpeg")
+    : busy
+      ? tr("common.searching")
+      : d.total
+        ? tr(film ? "duplicates.groups_similar_videos" : "duplicates.groups_similar_photos", { n: d.total }) +
+          (d.groups.length < d.total ? " · " + tr("duplicates.shown", { n: d.groups.length }) : "")
+        : d.searched
+          ? tr(film ? "duplicates.no_similar_videos_found" : "duplicates.no_similar_photos_found")
+          : "";
   const same = new Map([...list.children].map(el => [el.dataset.is, el]));
   const show = g => {
     const is = JSON.stringify([st.preview, g]);
@@ -238,14 +252,14 @@ async function loadSimilar(append) {
     el.className = "group";
     el.dataset.is = is;
     el.innerHTML =
-      `<div class="gh">${tr("duplicates.photos", { n: g.length })}<span class="warn small"></span><span class="grow"></span><button data-best>${tr("duplicates.select_all_but_best")}</button></div><div class="shots">` +
+      `<div class="gh">${tr(film ? "duplicates.videos" : "duplicates.photos", { n: g.length })}<span class="warn small"></span><span class="grow"></span><button data-best>${tr("duplicates.select_all_but_best")}</button></div><div class="shots">` +
       g
         .map(
           (f, i) =>
-            `<div class="shot"><label><span class="pic">${st.preview ? `<img loading="lazy" alt="" src="${esc(thumbUrl(f.path))}">` : ""}</span>` +
+            `<div class="shot"><label><span class="pic">${st.preview && !film ? `<img loading="lazy" alt="" src="${esc(thumbUrl(f.path))}">` : ""}</span>` +
             `<input type="checkbox" value="${esc(f.path)}" data-size="${f.size}" ${was.has(f.path) ? "checked" : ""}> <b>${brk(splitPath(f.path)[1])}</b></label>` +
             `<span class="muted small">${brk(splitPath(f.path)[0])}</span>` +
-            `<span class="small">${i ? "" : `<span class="tag keep">${tr("duplicates.best")}</span> `}${f.pixels.replace("x", " × ")}, ${fmt(f.size)}${eye(f.path)}</span></div>`,
+            `<span class="small">${i ? "" : `<span class="tag keep">${tr("duplicates.best")}</span> `}${film ? clock(f.seconds) + ", " : ""}${f.pixels.replace("x", " × ")}, ${fmt(f.size)}${eye(f.path)}</span></div>`,
         )
         .join("") +
       "</div>";
@@ -266,7 +280,10 @@ function simSelect(groups) {
 function simCount() {
   const on = [...document.querySelectorAll("#simList input:checked")];
   $("#simPlan").textContent = on.length
-    ? tr("duplicates.create_plan_remove_photos_2", { n: on.length, size: fmt(on.reduce((a, b) => a + +b.dataset.size, 0)) })
+    ? tr(films() ? "duplicates.remove_videos" : "duplicates.create_plan_remove_photos_2", {
+        n: on.length,
+        size: fmt(on.reduce((a, b) => a + +b.dataset.size, 0)),
+      })
     : tr("duplicates.create_plan_remove_photos");
   document.querySelectorAll("#simList .group").forEach(el => {
     el.querySelector(".warn").textContent = el.querySelector("input:not(:checked)")
@@ -285,7 +302,7 @@ act($("#simPlan"), async () => {
   planMade(
     await makePlan("/api/plans/quarantine", {
       paths,
-      title: tr("duplicates.similar_photos_files", { n: paths.length }),
+      title: tr(films() ? "duplicates.similar_videos_files" : "duplicates.similar_photos_files", { n: paths.length }),
     }),
   );
 });

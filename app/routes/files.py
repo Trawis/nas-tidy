@@ -7,6 +7,7 @@ import preview
 import queries
 import similar
 import storage
+import videos
 from fastapi import APIRouter
 from i18n import tr
 from storage import typed_path
@@ -71,13 +72,18 @@ def dupes_skip(body: Skip):
 
 
 @router.post("/api/similar/find")
-def find_similar():
-    return job("similar", similar.find)
+def find_similar(kind: Literal["image", "video"] = "image"):
+    return job("similar", similar.find if kind == "image" else videos.find)
 
 
 @router.get("/api/similar")
-def similar_photos(limit: int = 20, offset: int = 0):
-    return similar.groups(limit, offset)
+def similar_files(limit: int = 20, offset: int = 0, kind: Literal["image", "video"] = "image"):
+    if kind == "image":
+        return {**similar.groups(limit, offset), "ready": True}
+    return {
+        **similar.groups(limit, offset, "similar_videos", ("video_rules", videos.RULES)),
+        "ready": bool(videos.ffmpeg()),
+    }
 
 
 @router.get("/api/folders")

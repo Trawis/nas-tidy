@@ -36,7 +36,7 @@ Never overwrites a file, never moves the last copy.
 | Page | What | Note |
 |---|---|---|
 | Overview | Scan, totals | Scan again after changes elsewhere |
-| Duplicates | Identical files, similar photos, in all or chosen folders | **Keep:** suggested, oldest, newest or from a folder. Similar photos: nothing is selected for you |
+| Duplicates | Identical files, similar photos, similar videos | **Keep:** suggested, oldest, newest or from a folder. Similar photos and videos: nothing is selected for you |
 | Space | Large and old files, junk, empty folders | Click a box in the map to open it |
 | Organize | Sorts by type and date | Existing subfolders stay, unless you choose otherwise |
 | Rename | Cleans up names, adds dates | Camera names and numbered series stay |
@@ -47,6 +47,22 @@ Never overwrites a file, never moves the last copy.
 | Settings | Excluded folders, login, preview, schedule, updates, backup, log | |
 
 Preview (the eye next to a file) is off until you turn it on in **Settings**. Not for clouds.
+
+## Similar videos
+
+**Duplicates → Similar videos** finds the same video in another size, format or quality. The one with the largest picture is marked as best. Compare them before you remove one: an enlarged copy also has a large picture. Not found: a version with another length, or cropped.
+
+- Can take hours the first time. Stop and continue any time, what was looked at stays saved
+- Files in clouds and videos under one second are left out
+
+Needs [FFmpeg](https://ffmpeg.org/download.html). NAS Tidy doesn't contain or download it.
+
+| Where | How |
+|---|---|
+| Computer | Install it so that `ffmpeg` works in a terminal, then restart NAS Tidy. Installed elsewhere: put the path of the program into the environment variable `FFMPEG` |
+| NAS (Docker) | Get a static Linux build for the processor of your NAS. In `docker-compose.yml` add `FFMPEG: '/ffmpeg'` under `environment` and `- /volume1/docker/ffmpeg:/ffmpeg:ro` under `volumes`, with your own path on the left |
+
+The path can't be set on the page. Otherwise anyone who can open it could make NAS Tidy start another program.
 
 ## Existing subfolders
 
