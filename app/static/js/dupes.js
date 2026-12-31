@@ -208,7 +208,6 @@ const clock = s => {
   return (t >= 3600 ? `${Math.floor(t / 3600)}:${two(Math.floor(t / 60) % 60)}` : Math.floor(t / 60)) + ":" + two(t % 60);
 };
 $("#simFind").onclick = () => startJob("/api/similar/find?kind=" + (films() ? "video" : "image"));
-$("#simInstall").onclick = () => startJob("/api/ffmpeg/install");
 $("#simMore").onclick = more("#simList", loadSimilar);
 $("#simOn").onclick = () =>
   guard(async () => {
@@ -228,8 +227,6 @@ async function loadSimilar(append) {
   const busy = st.job.running && st.job.name === "similar";
   $("#dupes").classList.toggle("noscan", !st.last_scan);
   $("#simFind").classList.toggle("hidden", !st.last_scan || !d.ready);
-  $("#simInstall").classList.toggle("hidden", d.ready || !d.size);
-  $("#simInstall").textContent = tr("duplicates.install_ffmpeg", { size: fmt(d.size || 0) });
   $("#simFind").classList.toggle("primary", !d.searched);
   $("#simFind").textContent = d.searched
     ? tr("duplicates.search_again")

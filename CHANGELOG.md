@@ -7,7 +7,7 @@ All notable changes to NAS Tidy are listed here. The format is based on [Keep a 
 ### Added
 
 - **Settings → Schedule:** scan and find duplicates daily or weekly. Never changes a file. Can prepare a plan for new files in chosen folders.
-- **Duplicates → Similar videos:** the same video in another size, format or quality. Needs FFmpeg, which the app installs with one click. It is a separate download for each system.
+- **Duplicates → Similar videos:** the same video in another size, format or quality. Needs FFmpeg, which you install yourself.
 - A ready-made program for macOS on Apple silicon.
 - **Duplicates → Keep:** choose which copy stays in all sets: suggested, oldest, newest or from a folder.
 

@@ -1,22 +1,16 @@
-import contextlib
-import hashlib
 import http.server
-import io
 import os
-import platform
 import shutil
 import subprocess
-import sys
 import threading
 
 import core
-import ffmpeg
 import pytest
 import similar
 import videos
 from conftest import D, scan, tree, write  # noqa: F401
 
-needs_ffmpeg = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs FFmpeg")
+needs_ffmpeg = pytest.mark.skipif(not videos.ffmpeg(), reason="needs FFmpeg")
 
 
 def make(rel, source, *options, size="640x360"):
@@ -80,26 +74,3 @@ def test_a_video_never_opens_an_address(tree):
     assert videos.look(os.path.join(D, path), "? 1x1 9") == "!"
     server.shutdown()
     assert not asked
-
-
-@pytest.mark.skipif(sys.platform == "win32", reason="needs sh")
-def test_only_the_right_ffmpeg_is_installed(tree, tmp_path, monkeypatch):
-    good, asked = b"#!/bin/sh\nexit 0\n", []
-    here = (sys.platform, platform.machine().lower())
-    monkeypatch.setattr(ffmpeg, "HOME", tmp_path / "ffmpeg")
-    monkeypatch.setattr(ffmpeg, "FILES", {here: ("test", len(good), hashlib.sha256(good).hexdigest())})
-
-    def install(data):
-        monkeypatch.setattr(
-            ffmpeg.web, "stream", lambda url: asked.append(url) or contextlib.nullcontext(io.BytesIO(data))
-        )
-        ffmpeg.install(dict(core.JOB))
-
-    for bad in (b"#!/bin/sh\nexit 1\n", good[:9], good + good, b""):
-        with pytest.raises(RuntimeError):
-            install(bad)
-        assert not list(ffmpeg.HOME.iterdir())
-    install(good)
-    name = f"ffmpeg-{ffmpeg.VERSION}-test"
-    assert ffmpeg.path() == str(ffmpeg.HOME / name) and [f.name for f in ffmpeg.HOME.iterdir()] == [name]
-    assert asked[-1].endswith(f"/download/ffmpeg-{ffmpeg.VERSION}/{name}")

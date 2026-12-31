@@ -1,15 +1,18 @@
 import io
 import itertools
 import json
+import os
 import re
+import shutil
 import subprocess
 import time
 
 import core
-import ffmpeg
 import similar
 import storage
+import updater
 from i18n import tr
+from storage.cloud import _NO_WINDOW
 from storage.local import abspath
 
 RULES = "1"
@@ -18,9 +21,24 @@ ENOUGH = 3
 NEAR = 14
 
 
+def ffmpeg():
+    return shutil.which(os.environ.get("FFMPEG") or "ffmpeg")
+
+
+def _run(*args):
+    return subprocess.run(
+        [ffmpeg(), "-hide_banner", *args],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        timeout=120,
+        env=updater.environment(),
+        **_NO_WINDOW,
+    )
+
+
 def measure(path):
     try:
-        about = ffmpeg.run("-protocol_whitelist", "file", "-i", f"file:{path}").stderr.decode(errors="replace")
+        about = _run("-protocol_whitelist", "file", "-i", f"file:{path}").stderr.decode(errors="replace")
     except subprocess.TimeoutExpired:
         return "!"
     length = re.search(r"Duration: (\d+):(\d\d):(\d\d\.\d+)", about)
@@ -34,7 +52,7 @@ def measure(path):
 def _picture(path, at):
     source = ["-v", "error", "-protocol_whitelist", "file", "-ss", f"{at:.2f}", "-i", f"file:{path}"]
     small = ["-frames:v", "1", "-vf", "scale=256:256:force_original_aspect_ratio=decrease,format=gray"]
-    done = ffmpeg.run(*source, *small, "-f", "image2pipe", "-c:v", "pgm", "-")
+    done = _run(*source, *small, "-f", "image2pipe", "-c:v", "pgm", "-")
     with core.pillow().open(io.BytesIO(done.stdout)) as im:
         return similar.shape(im)
 
@@ -96,7 +114,7 @@ def _read(row, seen):
 def find(con, job):
     if not con.execute("SELECT 1 FROM scans LIMIT 1").fetchone():
         raise RuntimeError(tr("common.run_scan_overview_page_first"))
-    if not ffmpeg.path():
+    if not ffmpeg():
         raise RuntimeError(tr("duplicates.needs_ffmpeg"))
     job["cancellable"] = True
     if core.get_setting("video_rules") != RULES:

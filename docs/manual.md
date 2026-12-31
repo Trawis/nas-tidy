@@ -54,8 +54,15 @@ Preview (the eye next to a file) is off until you turn it on in **Settings**. No
 
 - Can take hours the first time. Stop and continue any time, what was looked at stays saved
 - Files in clouds and videos under one second are left out
-- Needs FFmpeg, once: **Install FFmpeg** downloads it, about 20 MB, into the config folder. An FFmpeg that is already on the computer is used too
-- Without internet: put the file for your system from the [download page](https://github.com/Trawis/nas-tidy/releases/tag/ffmpeg-9.1) into the folder `ffmpeg` in the config folder. Linux, macOS: `chmod +x`
+
+Needs [FFmpeg](https://ffmpeg.org/download.html). NAS Tidy doesn't contain or download it.
+
+| Where | How |
+|---|---|
+| Computer | Install it so that `ffmpeg` works in a terminal, then restart NAS Tidy. Installed elsewhere: put the path of the program into the environment variable `FFMPEG` |
+| NAS (Docker) | Get a static Linux build for the processor of your NAS. In `docker-compose.yml` add `FFMPEG: '/ffmpeg'` under `environment` and `- /volume1/docker/ffmpeg:/ffmpeg:ro` under `volumes`, with your own path on the left |
+
+The path can't be set on the page. Otherwise anyone who can open it could make NAS Tidy start another program.
 
 ## Existing subfolders
 
