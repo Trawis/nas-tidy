@@ -1,4 +1,4 @@
-import { $, api, esc, loaders, post } from "./base.js";
+import { $, api, esc, loaders, post, when } from "./base.js";
 import { tr } from "./i18n.js";
 import { act, fillIn, guard, need, setQName, toast } from "./ui.js";
 import { poll } from "./shell.js";
@@ -34,6 +34,7 @@ function showSettings() {
   $("#setPreview").checked = settings.preview;
   $("#setUpdates").value = settings.updates;
   $("#setAuto").checked = settings.auto_update;
+  showSchedule();
   $("#setLanguageBox").classList.toggle("hidden", settings.languages.length < 2);
   $("#setLanguage").innerHTML = settings.languages
     .map(code => `<option value="${esc(code)}">${esc(new Intl.DisplayNames([code], { type: "language" }).of(code))}</option>`)
@@ -46,6 +47,25 @@ function showSettings() {
     ? tr("settings.folders_dont_exist", { names: settings.not_found.join(", ") })
     : "";
 }
+async function showSchedule() {
+  $("#setEvery").value = settings.schedule;
+  $("#setAt").value = settings.schedule_at;
+  $("#setAtBox").classList.toggle("hidden", settings.schedule === "0");
+  const { next } = (await api("/api/status")).schedule;
+  $("#setNext").textContent = next ? tr("schedule.next", { time: when(next) }) : "";
+}
+$("#setEvery").onchange = $("#setAt").onchange = () =>
+  $("#setAt").value &&
+  guard(async () => {
+    try {
+      takeSettings(
+        await api("/api/settings", { method: "PUT", body: { schedule: $("#setEvery").value, schedule_at: $("#setAt").value } }),
+      );
+    } finally {
+      await showSchedule();
+    }
+    toast(tr("common.saved"));
+  });
 act($("#accessCheck"), async () => {
   const rows = await post("/api/access");
   $("#accessList").innerHTML =

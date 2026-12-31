@@ -5,6 +5,7 @@ import core
 import i18n
 import plans
 import preview
+import schedule
 import storage
 import updates
 from defaults import DEFAULT_OUTLINE, DEFAULT_RULES
@@ -16,6 +17,8 @@ from storage import paths
 from routes.common import Body, is_folder, lenient_folder
 
 router = APIRouter()
+
+SAVED = ("exclude rules outline jd_base setup preview updates auto_update login_hint schedule schedule_at").split()
 
 
 class Settings(Body):
@@ -29,6 +32,8 @@ class Settings(Body):
     preview: str = ""
     updates: str = ""
     auto_update: str = ""
+    schedule: str = ""
+    schedule_at: str = ""
     login_hint: str = ""
     language: str = ""
 
@@ -47,6 +52,8 @@ def get_settings():
         "preview": preview.on(),
         "updates": updates.period(),
         "auto_update": updates.automatic(),
+        "schedule": schedule.every(),
+        "schedule_at": schedule.at(),
         "language": i18n.language(),
         "languages": i18n.languages(),
         "quarantine": paths.QUARANTINES,
@@ -73,9 +80,12 @@ def put_settings(body: Settings):
         raise ValueError(tr("settings.period_required"))
     if new.get("auto_update") == "1" and (why := updates.problem()):
         raise ValueError(why)
-    for k in ("exclude", "rules", "outline", "jd_base", "setup", "preview", "updates", "auto_update", "login_hint"):
+    schedule.check(new.get("schedule", "0"), new.get("schedule_at", "03:00"))
+    for k in SAVED:
         if k in new:
             core.set_setting(k, new[k])
+    if "schedule" in new or "schedule_at" in new:
+        schedule.plan_next()
     if "language" in new:
         i18n.use(new["language"])
         core.set_setting("language", i18n.language())

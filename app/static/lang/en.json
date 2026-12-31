@@ -173,6 +173,15 @@
     "finish": "Finish",
     "file_documents": "File documents"
   },
+  "schedule": {
+    "title": "Schedule",
+    "scan_search": "Scan and find duplicates",
+    "time": "Time",
+    "time_required": "Time required",
+    "next": "Next: {time}",
+    "last": "Scheduled run {time}",
+    "stopped": "stopped"
+  },
   "overview": {
     "scan_again": "Scan again",
     "getting_started": "Getting started",

@@ -44,7 +44,7 @@ Never overwrites a file, never moves the last copy.
 | Johnny.Decimal | Numbered folders, for whole folders and single documents | Saved as you type |
 | AI | Suggests folders and names | You select what you want |
 | Plans | Apply, undo, delete, CSV | Undo newer plans first. A deleted plan can't be undone |
-| Settings | Excluded folders, login, preview, updates, backup, log | |
+| Settings | Excluded folders, login, preview, schedule, updates, backup, log | |
 
 Preview (the eye next to a file) is off until you turn it on in **Settings**. Not for clouds.
 
@@ -122,6 +122,16 @@ The date comes from the file name, then the photo or video, then a Google Photos
 | Password | 4 characters |
 | Two-factor authentication | Authenticator app |
 | Google, GitHub, own login server | A client there with the redirect URL from NAS Tidy. Google: https and a domain name |
+
+## Schedule
+
+**Settings → Schedule**. Scans and then finds duplicates, daily or weekly at a set time. Off until you turn it on.
+
+- Only looks: a scheduled run never moves, renames or removes a file
+- Searches with the folders and minimum size of your last search
+- Waits while another job is running. A run missed because the app was off starts once, soon after the next start
+- **Overview** shows the last run and what it found
+- NAS: the time follows `TZ` in `docker-compose.yml`
 
 ## Updates
 

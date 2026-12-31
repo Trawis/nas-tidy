@@ -364,6 +364,16 @@
     <label class="check"><input type="checkbox" id="setPreview"> {{settings.preview_files_nas_tidy}}</label>
   </div>
   <div class="panel">
+    <h2>{{schedule.title}}</h2>
+    <div class="row">
+      <label class="inline">{{schedule.scan_search}} <select id="setEvery">
+        <option value="0">{{common.off}}</option><option value="1">{{settings.daily}}</option>
+        <option value="7">{{settings.weekly}}</option></select></label>
+      <label class="inline" id="setAtBox">{{schedule.time}} <input id="setAt" type="time" required></label>
+    </div>
+    <p id="setNext" class="muted small"></p>
+  </div>
+  <div class="panel">
     <h2 class="row between">{{settings.updates}} <button id="updCheck">{{updates.check_now}}</button></h2>
     <div id="updRows" class="list"></div>
     <p id="updProblem" class="muted small"></p>

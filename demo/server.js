@@ -395,6 +395,8 @@ const demo = (() => {
       quarantine: [Q],
       preview: false,
       updates: "1",
+      schedule: "0",
+      schedule_at: "03:00",
     };
   let loginHint = true,
     password = "",
@@ -412,6 +414,13 @@ const demo = (() => {
     cancel: false,
     cancellable: false,
     warn: false,
+  };
+  const nextRunAt = () => {
+    const [h, m] = set.schedule_at.split(":"),
+      d = new Date();
+    d.setHours(h, m, 0, 0);
+    if (d < Date.now()) d.setDate(d.getDate() + 1);
+    return d / 1000;
   };
   const fail = t => {
     throw new Error(t);
@@ -1090,6 +1099,7 @@ const demo = (() => {
       local: false,
       preview: set.preview,
       clouds: ["gdrive"],
+      schedule: { next: set.schedule === "0" ? 0 : nextRunAt(), last: null },
     }),
     "GET /api/summary": () => {
       const a = files(),
@@ -1268,7 +1278,7 @@ const demo = (() => {
       if ("jd_base" in b) set.jd_base = folder(b.jd_base);
       if (b.setup) setupDone = b.setup === "done";
       if ("preview" in b) set.preview = b.preview === "1";
-      if ("updates" in b) set.updates = b.updates;
+      for (const k of ["updates", "schedule", "schedule_at"]) if (k in b) set[k] = b[k];
       if (b.auto_update === "1") fail(tr("updates.with_docker"));
       if (b.login_hint) loginHint = false;
       note("Settings changed");
