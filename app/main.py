@@ -9,6 +9,7 @@ import i18n
 import plans
 import preview
 import queries
+import schedule
 import storage
 import updates
 from fastapi import FastAPI
@@ -38,6 +39,7 @@ except sqlite3.OperationalError as e:
         f"Can't write to the database in {core.CONFIG}: {e}. Free some space there if the disk is full."
     ) from None
 core.log.info("NAS Tidy %s started", core.VERSION)
+schedule.watch(common.job)
 
 app.middleware("http")(auth.check)
 for part in (common, login, files, settings, update_routes, plan_routes, media, ai_routes):
@@ -87,6 +89,7 @@ def status():
         "local": auth.LOCAL,
         "preview": preview.on(),
         "update": updates.newer(),
+        "schedule": schedule.status(),
         "clouds": list(storage.CLOUDS),
     }
 

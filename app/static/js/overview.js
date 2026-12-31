@@ -25,7 +25,8 @@ loaders.overview = async () => {
     api("/api/dupes?limit=1").catch(() => ({ wasted_total: 0, groups_total: 0 })),
     api("/api/plans").catch(() => []),
   ]);
-  const ls = st.last_scan;
+  const ls = st.last_scan,
+    { last } = st.schedule;
   const shares = Object.entries(st.shares || {});
   ["#statCards", "#byType"].forEach(s => $(s).classList.toggle("hidden", !ls));
   $("#overGrid").classList.toggle("grid2", !!ls);
@@ -33,6 +34,9 @@ loaders.overview = async () => {
     (ls ? tr("overview.scanned", { time: esc(when(ls.finished)) }) : tr("overview.not_scanned_yet")) +
     (shares.length
       ? `<br>${tr("overview.folders", { names: shares.map(([n, p]) => `${esc(n)}<span class="wide"> (${p === n + ":" ? tr("overview.cloud") : esc(p)})</span>`).join(", ") })}`
+      : "") +
+    (last
+      ? `<br>${tr("schedule.last", { time: esc(when(last.time)) })} · ${last.error ? esc(last.error) : `${tr("common.files_2", { n: last.files })} · ${tr("duplicates.sets_duplicates", { n: last.sets })}`}`
       : "");
   $("#scanBtn").classList.toggle("hidden", !ls);
   const draft = ps.find(p => p.status === "draft");
