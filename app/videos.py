@@ -1,16 +1,15 @@
 import io
 import itertools
 import json
-import shutil
+import re
 import subprocess
 import time
 
 import core
+import ffmpeg
 import similar
 import storage
-import updater
 from i18n import tr
-from storage.cloud import _NO_WINDOW
 from storage.local import abspath
 
 RULES = "1"
@@ -19,59 +18,34 @@ ENOUGH = 3
 NEAR = 14
 
 
-def ready():
-    return bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
-
-
-def _ask(program, path, *options, before=()):
-    safe = ["-v", "error", "-protocol_whitelist", "file"]
-    end = [] if program == "ffprobe" else ["-"]
-    return subprocess.run(
-        [shutil.which(program), *safe, *before, "-i", f"file:{path}", *options, *end],
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        timeout=120,
-        check=True,
-        env=updater.environment(),
-        **_NO_WINDOW,
-    ).stdout
-
-
 def measure(path):
     try:
-        shown = "stream=width,height:format=duration"
-        d = json.loads(_ask("ffprobe", path, "-select_streams", "v:0", "-show_entries", shown, "-of", "json"))
-        stream, seconds = d["streams"][0], float(d["format"]["duration"])
-        return f"? {int(stream['width'])}x{int(stream['height'])} {seconds:.1f}" if seconds >= 1 else "-"
-    except (subprocess.SubprocessError, LookupError, ValueError):
+        about = ffmpeg.run("-protocol_whitelist", "file", "-i", f"file:{path}").stderr.decode(errors="replace")
+    except subprocess.TimeoutExpired:
         return "!"
+    length = re.search(r"Duration: (\d+):(\d\d):(\d\d\.\d+)", about)
+    size = re.search(r"Stream #.*: Video: .*?[ ,](\d{2,5})x(\d{2,5})[ ,]", about)
+    if not length or not size:
+        return "!"
+    seconds = int(length[1]) * 3600 + int(length[2]) * 60 + float(length[3])
+    return f"? {size[1]}x{size[2]} {seconds:.1f}" if seconds >= 1 else "-"
+
+
+def _picture(path, at):
+    source = ["-v", "error", "-protocol_whitelist", "file", "-ss", f"{at:.2f}", "-i", f"file:{path}"]
+    small = ["-frames:v", "1", "-vf", "scale=256:256:force_original_aspect_ratio=decrease,format=gray"]
+    done = ffmpeg.run(*source, *small, "-f", "image2pipe", "-c:v", "pgm", "-")
+    with core.pillow().open(io.BytesIO(done.stdout)) as im:
+        return similar.shape(im)
 
 
 def look(path, measured):
     _, size, seconds = measured.split(" ")
-    shapes = []
-    for i in range(MOMENTS):
-        at = float(seconds) * (i + 0.5) / MOMENTS
-        try:
-            scale = "scale=256:256:force_original_aspect_ratio=decrease,format=gray"
-            picture = _ask(
-                "ffmpeg",
-                path,
-                "-frames:v",
-                "1",
-                "-vf",
-                scale,
-                "-f",
-                "image2pipe",
-                "-c:v",
-                "pgm",
-                before=("-ss", f"{at:.2f}"),
-            )
-            with core.pillow().open(io.BytesIO(picture)) as im:
-                seen = similar.shape(im)
-        except (subprocess.SubprocessError, OSError):
-            return "!"
-        shapes.append("-" if seen is None else f"{seen:032x}")
+    try:
+        seen = [_picture(path, float(seconds) * (i + 0.5) / MOMENTS) for i in range(MOMENTS)]
+    except (subprocess.TimeoutExpired, OSError):
+        return "!"
+    shapes = ["-" if s is None else f"{s:032x}" for s in seen]
     return f"{','.join(shapes)} {size} {seconds}" if MOMENTS - shapes.count("-") >= ENOUGH else "-"
 
 
@@ -122,7 +96,7 @@ def _read(row, seen):
 def find(con, job):
     if not con.execute("SELECT 1 FROM scans LIMIT 1").fetchone():
         raise RuntimeError(tr("common.run_scan_overview_page_first"))
-    if not ready():
+    if not ffmpeg.path():
         raise RuntimeError(tr("duplicates.needs_ffmpeg"))
     job["cancellable"] = True
     if core.get_setting("video_rules") != RULES:

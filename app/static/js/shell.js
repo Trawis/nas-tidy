@@ -157,7 +157,7 @@ async function jobEnded(name) {
   if (t === "settings") return load();
   if (
     ["overview", "plans", "ai", "media", "setup"].includes(t) ||
-    (["dupes", "space"].includes(t) && (!state.dirty || (own && ["duplicates", "similar"].includes(name))))
+    (["dupes", "space"].includes(t) && (!state.dirty || (own && ["duplicates", "similar", "ffmpeg"].includes(name))))
   ) {
     state.dirty = false;
     await load();

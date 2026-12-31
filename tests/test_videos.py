@@ -5,12 +5,13 @@ import subprocess
 import threading
 
 import core
+import ffmpeg
 import pytest
 import similar
 import videos
 from conftest import D, scan, tree, write  # noqa: F401
 
-pytestmark = pytest.mark.skipif(not videos.ready(), reason="needs FFmpeg")
+pytestmark = pytest.mark.skipif(not ffmpeg.path(), reason="needs FFmpeg")
 
 
 def make(rel, source, *options, size="640x360"):

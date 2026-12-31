@@ -48,7 +48,7 @@ def check(command, files, config):
         port = s.getsockname()[1]
     stop = start(command, files, config, port)
     try:
-        use(files, f"http://127.0.0.1:{port}", command[0] == "docker")
+        use(files, f"http://127.0.0.1:{port}")
     finally:
         stop()
 
@@ -81,7 +81,7 @@ def start(command, files, config, port):
     return stop
 
 
-def use(files, url, in_docker):
+def use(files, url):
     def call(method, path, body=None):
         r = urllib.request.Request(
             url + path, body and json.dumps(body).encode(), {"content-type": "application/json"}, method=method
@@ -124,8 +124,6 @@ def use(files, url, in_docker):
     job(f"/api/plans/{movie}/apply")
     title = "The Third Man (1949)"
     assert {f"Movies/{title}/{title}.avi", f"Movies/{title}/{title}.fr.srt"} <= names(), ascii(names())
-    if in_docker:
-        assert call("GET", "/api/similar?kind=video")["ready"], "FFmpeg is missing"
     call("PUT", "/api/settings", {"preview": "1"})
     assert call("GET", "/api/thumb?path=files/photo.heic").startswith(b"\xff\xd8"), "HEIC photos can't be read"
     for plan in (movie, copies):

@@ -173,6 +173,13 @@
     "finish": "Finish",
     "file_documents": "File documents"
   },
+  "ffmpeg": {
+    "downloading": "Downloading FFmpeg",
+    "installed": "FFmpeg installed",
+    "stopped": "Download stopped",
+    "damaged": "Download damaged, try again",
+    "cant_run": "FFmpeg can't run here"
+  },
   "schedule": {
     "title": "Schedule",
     "scan_search": "Scan and find duplicates",
@@ -240,7 +247,8 @@
     "similar_videos": "Similar videos",
     "find_similar_videos": "Find similar videos",
     "no_similar_videos_found": "No similar videos",
-    "needs_ffmpeg": "Needs FFmpeg on this computer",
+    "needs_ffmpeg": "Needs FFmpeg",
+    "install_ffmpeg": "Install FFmpeg ({size})",
     "step_1_2_measuring": "Step 1 of 2: measuring video {n} of {total}",
     "step_2_2_looking": "Step 2 of 2: looking at video {n} of {total}",
     "videos": "{n} videos",

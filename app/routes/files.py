@@ -2,6 +2,7 @@ import json
 from typing import Literal
 
 import core
+import ffmpeg
 import plans
 import preview
 import queries
@@ -76,11 +77,20 @@ def find_similar(kind: Literal["image", "video"] = "image"):
     return job("similar", similar.find if kind == "image" else videos.find)
 
 
+@router.post("/api/ffmpeg/install")
+def install_ffmpeg():
+    return job("ffmpeg", ffmpeg.install)
+
+
 @router.get("/api/similar")
 def similar_files(limit: int = 20, offset: int = 0, kind: Literal["image", "video"] = "image"):
     if kind == "image":
         return {**similar.groups(limit, offset), "ready": True}
-    return {**similar.groups(limit, offset, "similar_videos", ("video_rules", videos.RULES)), "ready": videos.ready()}
+    return {
+        **similar.groups(limit, offset, "similar_videos", ("video_rules", videos.RULES)),
+        "ready": bool(ffmpeg.path()),
+        "size": ffmpeg.size(),
+    }
 
 
 @router.get("/api/folders")

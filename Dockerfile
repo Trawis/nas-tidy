@@ -4,7 +4,6 @@ FROM python:3.15-alpine
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 DATA_ROOT=/data CONFIG_DIR=/config \
     RCLONE_CONFIG=/config/rclone.conf RCLONE_CACHE_DIR=/tmp/rclone
 WORKDIR /app
-RUN apk add --no-cache ffmpeg
 COPY --from=rclone /usr/local/bin/rclone /usr/local/bin/rclone
 COPY LICENSE requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt && pip uninstall -y -q --root-user-action=ignore pip && \
