@@ -4,6 +4,8 @@ All notable changes to NAS Tidy are listed here. The format is based on [Keep a 
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-31
+
 ### Added
 
 - **Settings → Schedule:** scan and find duplicates daily or weekly. Never changes a file. Can prepare a plan for new files in chosen folders.
@@ -82,7 +84,8 @@ First release.
 - For NAS systems with Docker (Intel/AMD and ARM), Windows, Linux and macOS.
 - A link next to the version when a newer one is available. Off: **Settings → Updates**.
 
-[Unreleased]: https://github.com/Trawis/nas-tidy/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/Trawis/nas-tidy/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/Trawis/nas-tidy/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/Trawis/nas-tidy/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/Trawis/nas-tidy/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Trawis/nas-tidy/compare/v1.1.1...v1.2.0
