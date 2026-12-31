@@ -54,7 +54,7 @@ def install(job):
     HOME.mkdir(mode=0o700, exist_ok=True)
     updater.room(HOME, 2 * size)
     part, sha = HOME / f"{name}.part", hashlib.sha256()
-    job["total"], job["cancellable"], job["message"] = size, True, tr("ffmpeg.downloading")
+    job.update({"done": 0, "total": size, "cancellable": True, "message": tr("ffmpeg.downloading")})
     try:
         with web.stream(f"{updater.RELEASES}/download/ffmpeg-{VERSION}/{name}") as r, open(part, "wb") as f:
             while job["done"] <= size and (some := r.read(1 << 18)):

@@ -30,6 +30,15 @@ cd app && DATA_ROOT=/tmp/data CONFIG_DIR=/tmp/config uvicorn main:app --port 876
 - A new format of the database, `login.json` or `folders.json` needs a higher `SCHEMA` in `app/core.py`
 - Nothing from TMDB goes to the AI. IMDb only through its data files. Credit lines stay word for word
 
+## FFmpeg
+
+`ffmpeg.sh` builds it from the official source, only for reading local videos. New version:
+
+1. Change version and checksums in `ffmpeg.sh`
+2. **Actions → FFmpeg → Run workflow**: builds all systems into a draft release `ffmpeg-<version>`
+3. Put version, sizes and SHA-256 of the draft into `app/ffmpeg.py`, the version into the links in the README and the manual
+4. Publish the draft before the next version of the app
+
 ## Release
 
 A pull request with a new version in `app/version.py` ([SemVer](https://semver.org)) and `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)). The merge builds the programs and the Docker image, and makes the tag and the release. Every merge also updates the site on GitHub Pages.

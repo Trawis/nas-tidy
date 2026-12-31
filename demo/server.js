@@ -1056,6 +1056,7 @@ const demo = (() => {
     }),
   });
 
+  let hasFfmpeg = false;
   const similar = {},
     LIKE = { image: like, video: [["video/Family/2021 Wedding Anna and Mark.mp4", "homes/mark/Downloads/wedding small.mp4"]] },
     likes = kind => LIKE[kind].map(g => g.filter(p => disk.has(p))).filter(g => g.length > 1);
@@ -1161,13 +1162,25 @@ const demo = (() => {
         },
       );
     },
+    "POST /api/ffmpeg/install": () =>
+      start(
+        "ffmpeg",
+        24,
+        2,
+        () => (job.message = tr("ffmpeg.downloading")),
+        () => {
+          hasFfmpeg = true;
+          job.message = tr("ffmpeg.installed");
+        },
+      ),
     "GET /api/similar": q => {
       const kind = q.kind || "image",
         a = similar[kind] ? likes(kind) : [],
         o = +q.offset || 0;
       return {
         searched: !!similar[kind],
-        ready: true,
+        ready: kind === "image" || hasFfmpeg,
+        size: 24 * MB,
         total: a.length,
         groups: a.slice(o, o + (+q.limit || 20)).map(g =>
           g.map(p => ({
