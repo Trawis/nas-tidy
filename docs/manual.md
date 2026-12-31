@@ -36,7 +36,7 @@ Never overwrites a file, never moves the last copy.
 | Page | What | Note |
 |---|---|---|
 | Overview | Scan, totals | Scan again after changes elsewhere |
-| Duplicates | Identical files, similar photos, in all or chosen folders | Similar photos: nothing is selected for you |
+| Duplicates | Identical files, similar photos, in all or chosen folders | **Keep:** suggested, oldest, newest or from a folder. Similar photos: nothing is selected for you |
 | Space | Large and old files, junk, empty folders | Click a box in the map to open it |
 | Organize | Sorts by type and date | Existing subfolders stay, unless you choose otherwise |
 | Rename | Cleans up names, adds dates | Camera names and numbered series stay |

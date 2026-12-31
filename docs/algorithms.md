@@ -93,6 +93,16 @@ flowchart TD
 | `Descargas/Birthday.mp4` | removed | Spanish for Downloads |
 | `Sauvegarde/Birthday.mp4` | removed | French for backup |
 
+With another choice at **Keep**, the choice comes first. The chart above decides only what is still equal.
+
+| Keep | Which copy stays |
+|---|---|
+| Suggested | The chart above |
+| Oldest, newest | By the last change. A shared copy stays before one in a person's home |
+| From folder | A copy in one of the chosen folders. Sets without one: the chart above |
+
+Similar photos: the one with the most pixels is marked as best.
+
 Code: [`dupe_groups`](../app/queries.py), [`is_spare`](../app/names.py)
 
 ## Similar photos

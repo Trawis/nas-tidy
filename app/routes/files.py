@@ -1,4 +1,5 @@
 import json
+from typing import Literal
 
 import core
 import plans
@@ -18,6 +19,11 @@ router = APIRouter()
 class Search(Body):
     min_size: int = 1
     folders: list[str] = []
+
+
+class Prefer(Body):
+    prefer: Literal["", "oldest", "newest", "folder"] = ""
+    prefer_in: list[str] = []
 
 
 class Skip(Body):
@@ -44,14 +50,24 @@ def find_dupes(body: Search = Search()):
 @router.get("/api/dupes")
 def dupes(limit: int = 50, offset: int = 0, kind: str = ""):
     search = queries.last_search()
-    return {**queries.dupe_groups(limit, offset, kind, **search), "search": search}
+    prefer = queries.preferred()
+    return {**queries.dupe_groups(limit, offset, kind, **search, **prefer), "search": search, **prefer}
+
+
+@router.put("/api/dupes/prefer")
+def dupes_prefer(body: Prefer):
+    if body.prefer == "folder" and not body.prefer_in:
+        raise ValueError(tr("plans.enter_folder"))
+    core.set_setting("dupes_keep", body.prefer)
+    core.set_setting("dupes_keep_in", json.dumps([typed_path(f) for f in body.prefer_in], ensure_ascii=False))
+    return queries.preferred()
 
 
 @router.post("/api/dupes/skip")
 def dupes_skip(body: Skip):
     skip = set(json.loads(core.get_setting("dupes_skip", "[]"))) - {body.hash}
     core.set_setting("dupes_skip", json.dumps(sorted(skip | ({body.hash} if body.skip else set()))))
-    return queries.dupe_groups(0, 0, body.kind, **queries.last_search())
+    return queries.dupe_groups(0, 0, body.kind, **queries.last_search(), **queries.preferred())
 
 
 @router.post("/api/similar/find")
