@@ -1,7 +1,7 @@
 # Development
 
 ```bash
-pip install -r requirements.txt -r requirements-dev.txt
+pip install --require-hashes -r requirements.txt -r requirements-dev.txt
 cd app && DATA_ROOT=/tmp/data CONFIG_DIR=/tmp/config uvicorn main:app --port 8765 --no-proxy-headers
 ```
 
@@ -29,6 +29,16 @@ cd app && DATA_ROOT=/tmp/data CONFIG_DIR=/tmp/config uvicorn main:app --port 876
 - Before a program is replaced, everything it still needs must be loaded: PyInstaller reads modules from that file
 - A new format of the database, `login.json` or `folders.json` needs a higher `SCHEMA` in `app/core.py`
 - Nothing from TMDB goes to the AI. IMDb only through its data files. Credit lines stay word for word
+
+## Versions of the parts
+
+All Python packages are pinned with checksums, the Docker images with digests. Dependabot suggests updates once a month. By hand: change the version, then
+
+```bash
+uv pip compile requirements.txt -o requirements.txt --universal --generate-hashes --python-version 3.11 --no-header --no-annotate
+```
+
+The same for `requirements-dev.txt` and `requirements-build.txt`.
 
 ## Release
 

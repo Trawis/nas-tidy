@@ -4,10 +4,11 @@ import json
 import os
 import time
 import urllib.parse
+from types import SimpleNamespace
 
 import auth
 import core
-import main  # noqa: F401
+import main
 import oauth
 import pytest
 from starlette.requests import Request
@@ -107,16 +108,54 @@ def test_login_session():
     assert call("GET", cookie) == 401
 
 
-def test_guessing_is_stopped():
+def test_guessing_is_stopped(monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(auth.time, "monotonic", lambda: now[0])
     for _ in range(30):
         assert call("GET", {"authorization": basic("old one")}) == 401
     assert call("GET", {"authorization": basic("pässword")}) == 200
     for i in range(10):
         call("GET", {"authorization": basic(f"guess {i}")})
     assert call("GET", {"authorization": basic("pässword")}) == 429
-    auth._passwords.wait = -1
+    tries, day = 10, now[0] + 86400
+    while now[0] < day:
+        now[0] += 15
+        tries += call("GET", {"authorization": basic(f"more {tries}")}) == 401
+    assert tries < 120
+    now[0] += 901
     assert call("GET", {"authorization": basic("pässword")}) == 200
-    auth._passwords.wait = 60
+    assert call("GET", {"authorization": basic("one typo")}) == 401
+    assert call("GET", {"authorization": basic("pässword")}) == 200
+
+
+def test_neighbours_in_one_ipv6_network_count_as_one():
+    def who(address):
+        return auth._from(SimpleNamespace(client=SimpleNamespace(host=address)))
+
+    assert who("2001:db8:0:1::5") == who("2001:db8:0:1:9::7") != who("2001:db8:0:2::5")
+    assert who("192.168.1.5") != who("192.168.1.6")
+
+
+def test_log_is_only_for_the_owner():
+    core.init_log()
+    assert os.name == "nt" or os.stat(core.LOGFILE).st_mode & 0o077 == 0
+
+
+def test_a_huge_number_is_refused():
+    said = []
+
+    async def ask():
+        async def receive():
+            return {"type": "http.request", "body": b""}
+
+        async def send(message):
+            said.append(message)
+
+        scope = request("GET", {"host": "127.0.0.1"}, f"/api/plans/{10**25}").scope
+        await main.app({**scope, "http_version": "1.1", "server": ("127.0.0.1", 80), "root_path": ""}, receive, send)
+
+    asyncio.run(ask())
+    assert said[0]["status"] == 422
 
 
 def ok(answer):

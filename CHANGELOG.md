@@ -11,6 +11,13 @@ All notable changes to NAS Tidy are listed here. The format is based on [Keep a 
 - A ready-made program for macOS on Apple silicon.
 - **Duplicates → Keep:** choose which copy stays in all sets: suggested, oldest, newest or from a folder.
 
+### Security
+
+- Wrong passwords: the wait grows from 1 to 15 minutes, so short passwords can't be guessed in a day.
+- Programs and the Docker image have a proof that they were built from this repository.
+- Everything that goes into the programs and the image is pinned with checksums.
+- Only the owner can read the log file.
+
 ## [1.3.1] - 2026-12-30
 
 ### Fixed

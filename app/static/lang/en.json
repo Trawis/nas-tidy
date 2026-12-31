@@ -111,6 +111,7 @@
     "file_name_already": "name already taken"
   },
   "app": {
+    "number_too_large": "Number too large",
     "spreadsheets": "Spreadsheets",
     "presentations": "Presentations",
     "programs": "Programs",
@@ -1258,8 +1259,14 @@
     "refused_login": "{name} refused the login: {why}",
     "list_already_add_another": "{name} already added, log out at {service} first",
     "enter_code_authenticator_app": "Enter the code from your authenticator app",
-    "too_many_wrong_passwords": "Too many wrong passwords, wait a minute",
-    "too_many_wrong_codes": "Too many wrong codes, wait 15 minutes",
+    "too_many_wrong_passwords": {
+      "one": "Too many wrong passwords, wait {n} minute",
+      "other": "Too many wrong passwords, wait {n} minutes"
+    },
+    "too_many_wrong_codes": {
+      "one": "Too many wrong codes, wait {n} minute",
+      "other": "Too many wrong codes, wait {n} minutes"
+    },
     "wrong_code_each_code": "Wrong code, use the newest",
     "doesnt_answer_try_again": "No answer from {service}",
     "choose_service": "Choose a service",
