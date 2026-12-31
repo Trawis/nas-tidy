@@ -47,7 +47,7 @@ async function savePrefer(prefer, prefer_in) {
   }
 }
 const pickPrefer = async () => {
-  const chosen = await pickFolder("", dupPrefer.prefer_in);
+  const chosen = await pickFolder("", dupPrefer.prefer_in, tr("folders.choose"));
   chosen?.length ? await savePrefer("folder", chosen) : drawPrefer();
 };
 $("#dupRule").onchange = e =>
