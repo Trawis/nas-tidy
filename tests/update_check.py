@@ -27,7 +27,7 @@ int main(int n, char **a) {
   return 1;
 }
 """
-FILE = "nas-tidy.exe" if os.name == "nt" else "nas-tidy-linux"
+FILE = {"win32": "nas-tidy.exe", "darwin": "nas-tidy-macos"}.get(sys.platform, "nas-tidy-linux")
 SERVICE = "nas-tidy-check"
 USER = "nas-tidy-check"
 

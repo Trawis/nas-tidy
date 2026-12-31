@@ -21,7 +21,11 @@ from version import VERSION
 
 API = "https://api.github.com/repos/Trawis/nas-tidy/releases/latest"
 RELEASES = "https://github.com/Trawis/nas-tidy/releases"
-ASSETS = {("linux", "x86_64"): "nas-tidy-linux", ("win32", "amd64"): "nas-tidy.exe"}
+ASSETS = {
+    ("linux", "x86_64"): "nas-tidy-linux",
+    ("win32", "amd64"): "nas-tidy.exe",
+    ("darwin", "arm64"): "nas-tidy-macos",
+}
 BIGGEST = 300 << 20
 SLOWEST = 1800
 START = 90
@@ -113,7 +117,11 @@ def check(program, version, user=None):
     with open(program, "rb") as f:
         head = f.read(20)
     fits = (
-        head[:2] == b"MZ" if sys.platform == "win32" else head[:6] == b"\x7fELF\x02\x01" and head[18:20] == b"\x3e\x00"
+        {
+            "win32": head[:2] == b"MZ",
+            "darwin": head[:8] == b"\xcf\xfa\xed\xfe\x0c\x00\x00\x01",
+            "linux": head[:6] == b"\x7fELF\x02\x01" and head[18:20] == b"\x3e\x00",
+        }[sys.platform]
     )
     if not fits:
         raise UpdateError(tr("updates.damaged"))

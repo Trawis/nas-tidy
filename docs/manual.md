@@ -140,7 +140,7 @@ The date comes from the file name, then the photo or video, then a Google Photos
 
 | Where | Update |
 |---|---|
-| Windows, Linux | **Update now**, or **Install automatically**. Needs a login |
+| Windows, Linux, macOS | **Update now**, or **Install automatically**. Needs a login |
 | Linux service | The same, after [one command](linux-service.md#updates-from-the-page-optional) |
 | NAS (Docker) | `docker compose pull`, then `docker compose up -d` |
 | `start.sh` | Download the new source code |
