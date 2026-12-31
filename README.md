@@ -2,7 +2,7 @@
 
 Finds duplicates and large files, sorts, renames, and names movies and shows. For a NAS, a computer and clouds.
 
-[![Duplicates](docs/duplicates.png)](https://trawis.github.io/nas-tidy/)
+[![Find duplicates, check the plan, apply, undo](docs/demo.gif)](https://trawis.github.io/nas-tidy/)
 
 **[Open the demo](https://trawis.github.io/nas-tidy/)** (made-up files, nothing to install) · [Manual](https://trawis.github.io/nas-tidy/#manual) · [Algorithms](https://trawis.github.io/nas-tidy/#algorithms)
 
