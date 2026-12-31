@@ -116,13 +116,11 @@ def fetch(release, folder, progress=lambda done: None, user=None):
 def check(program, version, user=None):
     with open(program, "rb") as f:
         head = f.read(20)
-    fits = (
-        {
-            "win32": head[:2] == b"MZ",
-            "darwin": head[:8] == b"\xcf\xfa\xed\xfe\x0c\x00\x00\x01",
-            "linux": head[:6] == b"\x7fELF\x02\x01" and head[18:20] == b"\x3e\x00",
-        }[sys.platform]
-    )
+    fits = {
+        "win32": head[:2] == b"MZ",
+        "darwin": head[:8] == b"\xcf\xfa\xed\xfe\x0c\x00\x00\x01",
+        "linux": head[:6] == b"\x7fELF\x02\x01" and head[18:20] == b"\x3e\x00",
+    }[sys.platform]
     if not fits:
         raise UpdateError(tr("updates.damaged"))
     os.chmod(program.parent, 0o755 if user else 0o700)
