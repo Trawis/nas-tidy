@@ -398,6 +398,8 @@ const demo = (() => {
       schedule: "0",
       prefer: { prefer: "", prefer_in: [] },
       schedule_at: "03:00",
+      schedule_folders: [],
+      schedule_target: "",
     };
   let loginHint = true,
     password = "",
@@ -1285,7 +1287,7 @@ const demo = (() => {
       if ("jd_base" in b) set.jd_base = folder(b.jd_base);
       if (b.setup) setupDone = b.setup === "done";
       if ("preview" in b) set.preview = b.preview === "1";
-      for (const k of ["updates", "schedule", "schedule_at"]) if (k in b) set[k] = b[k];
+      for (const k of ["updates", "schedule", "schedule_at", "schedule_folders", "schedule_target"]) if (k in b) set[k] = b[k];
       if (b.auto_update === "1") fail(tr("updates.with_docker"));
       if (b.login_hint) loginHint = false;
       note("Settings changed");

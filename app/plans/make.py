@@ -181,7 +181,7 @@ def render(tpl, row, date, **extra):
 
 
 @with_db
-def plan_organize(con, scope, target, rules_text, subfolders="split"):
+def plan_organize(con, scope, target, rules_text, subfolders="split", title="", ready=lambda r: True):
     rules = parse_rules(rules_text)
     scope = need_folder(con, scope)
     target = clean_rel(target) if target else scope
@@ -203,7 +203,7 @@ def plan_organize(con, scope, target, rules_text, subfolders="split"):
         return below.partition("/")[2] if scope == platforms.USER_HOMES else below
 
     whole = folders_in(con, scope) if subfolders == "whole" else {}
-    rows = [r for r in files_under(con, scope) if subfolders in ("path", "split") or not inside(r)]
+    rows = [r for r in files_under(con, scope) if (subfolders in ("path", "split") or not inside(r)) and ready(r)]
     if not rows and not whole:
         raise ValueError(tr("plans.only_subfolders", folder=scope))
 
@@ -268,7 +268,7 @@ def plan_organize(con, scope, target, rules_text, subfolders="split"):
             unmatched.append(r["path"])
     return b.save(
         "organize",
-        tr("plans.organize", folder=scope),
+        title or tr("plans.organize", folder=scope),
         {
             **_unmatched(unmatched),
             "notes": new_folder(target)

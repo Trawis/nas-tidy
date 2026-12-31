@@ -374,6 +374,10 @@
       <label class="inline" id="setAtBox">{{schedule.time}} <input id="setAt" type="time" required></label>
     </div>
     <p id="setNext" class="muted small"></p>
+    <div id="setNew" class="form">
+      <div class="row"><span>{{schedule.plan_new_files}}</span> <button id="setNewIn" type="button" class="select"></button></div>
+      <label id="setNewToBox">{{organize.create_folders}} <input id="setNewTo" class="folder" placeholder="{{common.same_folder}}"></label>
+    </div>
   </div>
   <div class="panel">
     <h2 class="row between">{{settings.updates}} <button id="updCheck">{{updates.check_now}}</button></h2>

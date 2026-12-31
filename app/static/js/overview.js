@@ -36,7 +36,14 @@ loaders.overview = async () => {
       ? `<br>${tr("overview.folders", { names: shares.map(([n, p]) => `${esc(n)}<span class="wide"> (${p === n + ":" ? tr("overview.cloud") : esc(p)})</span>`).join(", ") })}`
       : "") +
     (last
-      ? `<br>${tr("schedule.last", { time: esc(when(last.time)) })} · ${last.error ? esc(last.error) : `${tr("common.files_2", { n: last.files })} · ${tr("duplicates.sets_duplicates", { n: last.sets })}`}`
+      ? `<br>${tr("schedule.last", { time: esc(when(last.time)) })} · ${[
+          last.error && esc(last.error),
+          last.files !== undefined && tr("common.files_2", { n: last.files }),
+          last.sets !== undefined && tr("duplicates.sets_duplicates", { n: last.sets }),
+          last.plans && tr("schedule.plans", { n: last.plans }),
+        ]
+          .filter(Boolean)
+          .join(" · ")}`
       : "");
   $("#scanBtn").classList.toggle("hidden", !ls);
   const draft = ps.find(p => p.status === "draft");
