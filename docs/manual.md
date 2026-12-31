@@ -128,6 +128,7 @@ The date comes from the file name, then the photo or video, then a Google Photos
 **Settings → Schedule**. Scans and then finds duplicates, daily or weekly at a set time. Off until you turn it on.
 
 - Only looks: a scheduled run never moves, renames or removes a file
+- **Plan for new files in:** after the scan, a plan sorts the loose files of these folders as set at **Organize**. It waits in **Plans** until you apply it. Files changed in the last 10 minutes are left out, they may still be copied
 - Searches with the folders and minimum size of your last search
 - Waits while another job is running. A run missed because the app was off starts once, soon after the next start
 - **Overview** shows the last run and what it found

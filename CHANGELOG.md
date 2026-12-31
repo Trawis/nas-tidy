@@ -6,7 +6,7 @@ All notable changes to NAS Tidy are listed here. The format is based on [Keep a 
 
 ### Added
 
-- **Settings → Schedule:** scan and find duplicates daily or weekly. Never changes a file.
+- **Settings → Schedule:** scan and find duplicates daily or weekly. Never changes a file. Can prepare a plan for new files in chosen folders.
 - **Duplicates → Keep:** choose which copy stays in all sets: suggested, oldest, newest or from a folder.
 
 ## [1.3.1] - 2026-12-30

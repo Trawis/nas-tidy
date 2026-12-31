@@ -180,7 +180,14 @@
     "time_required": "Time required",
     "next": "Next: {time}",
     "last": "Scheduled run {time}",
-    "stopped": "stopped"
+    "stopped": "stopped",
+    "plan_new_files": "Plan for new files in",
+    "no_folder": "No folder",
+    "new_files": "New files in {folder}",
+    "plans": {
+      "one": "{n} new plan",
+      "other": "{n} new plans"
+    }
   },
   "overview": {
     "scan_again": "Scan again",

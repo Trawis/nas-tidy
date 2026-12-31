@@ -18,7 +18,9 @@ from routes.common import Body, is_folder, lenient_folder
 
 router = APIRouter()
 
-SAVED = ("exclude rules outline jd_base setup preview updates auto_update login_hint schedule schedule_at").split()
+SAVED = (
+    "exclude rules outline jd_base setup preview updates auto_update login_hint schedule schedule_at schedule_folders schedule_target"
+).split()
 
 
 class Settings(Body):
@@ -34,6 +36,8 @@ class Settings(Body):
     auto_update: str = ""
     schedule: str = ""
     schedule_at: str = ""
+    schedule_folders: list[str] = []
+    schedule_target: str = ""
     login_hint: str = ""
     language: str = ""
 
@@ -54,6 +58,8 @@ def get_settings():
         "auto_update": updates.automatic(),
         "schedule": schedule.every(),
         "schedule_at": schedule.at(),
+        "schedule_folders": schedule.folders(),
+        "schedule_target": schedule.target(),
         "language": i18n.language(),
         "languages": i18n.languages(),
         "quarantine": paths.QUARANTINES,
@@ -80,6 +86,12 @@ def put_settings(body: Settings):
         raise ValueError(tr("settings.period_required"))
     if new.get("auto_update") == "1" and (why := updates.problem()):
         raise ValueError(why)
+    if "schedule_folders" in new:
+        new["schedule_folders"] = json.dumps(
+            [storage.typed_path(f) for f in new["schedule_folders"]], ensure_ascii=False
+        )
+    if "schedule_target" in new:
+        new["schedule_target"] = storage.typed_path(new["schedule_target"])
     schedule.check(new.get("schedule", "0"), new.get("schedule_at", "03:00"))
     for k in SAVED:
         if k in new:
