@@ -28,13 +28,31 @@ $("#dupFind").onclick = () => {
 const nextSearch = () => ({ min_size: +$("#dupMin").value, folders: dupIn });
 const searchChanged = () => JSON.stringify(nextSearch()) !== JSON.stringify(dupSearch);
 $("#dupMin").onchange = () => searchChanged() && $("#dupFind").classList.add("primary");
-const drawIn = () => {
-  $("#dupIn").textContent = !dupIn.length
-    ? tr("common.all_folders")
-    : dupIn.length === 1
-      ? dupIn[0]
-      : tr("duplicates.folders", { n: dupIn.length });
+const foldersText = list =>
+  !list.length ? tr("common.all_folders") : list.length === 1 ? list[0] : tr("duplicates.folders", { n: list.length });
+const drawIn = () => ($("#dupIn").textContent = foldersText(dupIn));
+let dupPrefer = { prefer: "", prefer_in: [] };
+function drawPrefer() {
+  $("#dupRule").value = dupPrefer.prefer;
+  $("#dupRuleIn").classList.toggle("hidden", dupPrefer.prefer !== "folder");
+  $("#dupRuleIn").textContent = foldersText(dupPrefer.prefer_in);
+}
+async function savePrefer(prefer, prefer_in) {
+  try {
+    await api("/api/dupes/prefer", { method: "PUT", body: { prefer, prefer_in } });
+    dupKeep = {};
+    await loadDupes(false);
+  } finally {
+    drawPrefer();
+  }
+}
+const pickPrefer = async () => {
+  const chosen = await pickFolder("", dupPrefer.prefer_in, tr("folders.choose"));
+  chosen?.length ? await savePrefer("folder", chosen) : drawPrefer();
 };
+$("#dupRule").onchange = e =>
+  guard(() => (e.target.value === "folder" ? pickPrefer() : savePrefer(e.target.value, dupPrefer.prefer_in)));
+$("#dupRuleIn").onclick = () => guard(pickPrefer);
 $("#dupIn").onclick = async () => {
   const chosen = await pickFolder("", dupIn);
   $("#dupIn").focus();
@@ -72,7 +90,9 @@ async function loadDupes(append) {
     drawIn();
   }
   dupSearch = d.search;
-  dupShown = JSON.stringify({ kind, ...dupSearch });
+  dupPrefer = { prefer: d.prefer, prefer_in: d.prefer_in };
+  drawPrefer();
+  dupShown = JSON.stringify(dupFilter());
   const busy = st.job.running && st.job.name === "duplicates";
   $("#dupes").classList.toggle("noscan", !st.last_scan);
   $("#dupFind").classList.toggle("hidden", !st.last_scan);
@@ -95,7 +115,8 @@ async function loadDupes(append) {
       : st.dupes_stopped
         ? tr("duplicates.go_search")
         : tr("duplicates.search_again");
-  $("#dupFilter").classList.toggle("hidden", !st.hashed);
+  ["#dupFilter", "#dupPrefer"].forEach(x => $(x).classList.toggle("hidden", !st.hashed));
+  if (!st.hashed) $("#dupRuleIn").classList.add("hidden");
   if (!append) $("#dupList").innerHTML = "";
   for (const g of d.groups) {
     const keep = g.files.some(f => f.path === dupKeep[g.hash]) ? dupKeep[g.hash] : g.keep;
@@ -157,7 +178,7 @@ async function loadDupes(append) {
   }
   $("#dupMore").classList.toggle("hidden", offset + 50 >= d.groups_total);
 }
-const dupFilter = () => ({ kind: $("#dupKind").value, ...dupSearch });
+const dupFilter = () => ({ kind: $("#dupKind").value, ...dupSearch, ...dupPrefer });
 function dupTotals(d) {
   $("#dupSummary").textContent = d.groups_total
     ? tr("duplicates.sets_duplicates", { n: d.groups_total }) +

@@ -11,7 +11,7 @@ export const crumbs = p =>
         : `<button type="button" data-p="${esc(x)}">${nameOf(x)}</button>`,
     )
     .join("");
-export function pickFolder(start, chosen) {
+export function pickFolder(start, chosen, none = tr("common.all_folders")) {
   const ticked = new Set(chosen),
     above = f => [...ticked].some(t => f.startsWith(t + "/")),
     d = document.createElement("dialog");
@@ -46,7 +46,7 @@ export function pickFolder(start, chosen) {
   const drawTicked = () => {
     const yes = d.querySelector(".primary");
     yes.disabled = false;
-    yes.textContent = ticked.size ? tr("folders.choose_n", { n: ticked.size }) : tr("common.all_folders");
+    yes.textContent = ticked.size ? tr("folders.choose_n", { n: ticked.size }) : none;
     d.querySelector(".chips").innerHTML = [...ticked]
       .map(
         t =>

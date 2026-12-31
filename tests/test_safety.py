@@ -868,3 +868,28 @@ def test_plan_applied_in_another_window_isnt_deleted(tree):
     with pytest.raises(ValueError):
         plans.delete_plan(pid, "draft")
     assert status(pid) == "applied"
+
+
+def test_chosen_copy_stays_and_the_freed_size_is_right(tree):
+    places = ["s/new", "s/Old backup", "s/Best", "homes/anna", "homes/mark", "homes/mark/Best"]
+    for n in range(1, 64):
+        for i, place in enumerate(places):
+            if n >> i & 1:
+                write(f"{place}/{n}.bin", b"%03d" % n)
+                os.utime(os.path.join(D, f"{place}/{n}.bin"), (10**9 + i * 1000 * (-1) ** n,) * 2)
+    scan()
+    core.find_dupes(dict(core.JOB))
+    age = lambda p: os.stat(os.path.join(D, p)).st_mtime
+    for prefer, prefer_in in (("", []), ("oldest", []), ("newest", []), ("folder", ["s/Best", "homes/mark/Best"])):
+        rule = {"prefer": prefer, "prefer_in": prefer_in}
+        d = queries.dupe_groups(100, **rule)
+        gone = plans.auto_dupe_selection(**rule)
+        assert d["wasted_total"] == 3 * len(gone) == sum(g["wasted"] for g in d["groups"])
+        for g in d["groups"]:
+            paths = [f["path"] for f in g["files"]]
+            shared = [p for p in paths if p.startswith("s/")]
+            assert g["keep"] not in gone and len(set(paths) - set(gone)) >= 1
+            if prefer in ("oldest", "newest"):
+                assert g["keep"] == (min if prefer == "oldest" else max)(shared or paths, key=age)
+            elif prefer:
+                assert "/Best/" in g["keep"] or not any("/Best/" in p for p in paths)

@@ -51,7 +51,7 @@ def run(job):
         core.scan(job)
         if not job["cancel"]:
             core.find_dupes(job, **queries.last_search())
-        found = queries.dupe_groups(0, **queries.last_search())
+        found = queries.dupe_groups(0, **queries.last_search(), **queries.preferred())
         result |= {"files": queries.summary()["files"], "sets": found["groups_total"], "bytes": found["wasted_total"]}
         if job["cancel"]:
             result["error"] = tr("schedule.stopped")

@@ -230,6 +230,11 @@
     "what_next": "Next"
   },
   "duplicates": {
+    "keep_label": "Keep",
+    "suggested": "Suggested",
+    "oldest": "Oldest",
+    "newest": "Newest",
+    "from_folder": "From folder",
     "minimum_size": "Minimum size",
     "any": "Any",
     "100_kb": "100 KB",

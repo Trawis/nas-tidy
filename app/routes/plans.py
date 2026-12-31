@@ -11,6 +11,7 @@ from pydantic import Field
 from storage import paths, typed_path
 
 from routes.common import Body, job, planning
+from routes.files import Prefer
 from routes.settings import not_changed, outline
 
 router = APIRouter()
@@ -28,7 +29,7 @@ class Remove(Body):
     not_these: list[str] = Field([], alias="except")
 
 
-class Duplicates(Body):
+class Duplicates(Prefer):
     folders: list[str] = []
     kind: str = ""
     min_size: int = 1
@@ -74,7 +75,10 @@ def duplicates(body: Duplicates = Duplicates()):
     folders = [typed_path(f) for f in body.folders]
     return planning(
         lambda: plans.plan_quarantine(
-            plans.auto_dupe_selection(body.kind, body.min_size, folders, body.keep), tr("common.duplicates")
+            plans.auto_dupe_selection(
+                body.kind, body.min_size, folders, body.keep, body.prefer, [typed_path(f) for f in body.prefer_in]
+            ),
+            tr("common.duplicates"),
         )
     )
 

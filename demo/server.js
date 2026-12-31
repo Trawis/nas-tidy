@@ -396,6 +396,7 @@ const demo = (() => {
       preview: false,
       updates: "1",
       schedule: "0",
+      prefer: { prefer: "", prefer_in: [] },
       schedule_at: "03:00",
     };
   let loginHint = true,
@@ -641,7 +642,11 @@ const demo = (() => {
       )
         g.has(f.h) ? g.get(f.h).push(f) : g.set(f.h, [f]);
     const SPARE = /(^|[^\p{L}\d])(copy|copies|kopija|kopije|backups?|old|stari|stara|staro)(?![\p{L}\d])/iu;
+    const { prefer, prefer_in } = { ...set.prefer, ...q },
+      wanted = f => prefer === "folder" && prefer_in.some(d => under(d)(f)),
+      date = { oldest: 1, newest: -1 }[prefer] || 0;
     const rank = f => [
+      ...(date ? [home(f.path) ? 1 : 0, date * f.mtime] : wanted(f) ? [0, home(f.path) ? 1 : 0] : [1, 0]),
       home(f.path) ? 1 : 0,
       COPY.test(splitName(split(f.path)[1])[0]) ? 1 : 0,
       /\/(downloads|desktop|unsorted)\//i.test("/" + f.path) ? 1 : 0,
@@ -654,7 +659,7 @@ const demo = (() => {
         const r = a
           .map(f => [f, rank(f)])
           .sort((x, y) => {
-            for (let i = 0; i < 5; i++) if (x[1][i] !== y[1][i]) return x[1][i] - y[1][i];
+            for (let i = 0; i < 7; i++) if (x[1][i] !== y[1][i]) return x[1][i] - y[1][i];
             return 0;
           });
         const list = r.map(x => row(x[0])),
@@ -1188,9 +1193,11 @@ const demo = (() => {
       return {
         ...totals(a),
         search,
+        ...set.prefer,
         groups: a.slice(o, o + (+q.limit || 50)),
       };
     },
+    "PUT /api/dupes/prefer": (q, b) => (set.prefer = b),
     "POST /api/dupes/skip": (q, b) => {
       skipped[b.skip ? "add" : "delete"](b.hash);
       return totals(sets({ ...b, ...search }));

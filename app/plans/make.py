@@ -102,7 +102,7 @@ def plan_quarantine(con, paths, title):
     )
 
 
-def auto_dupe_selection(kind="", min_size=1, folders=(), keep=()):
+def auto_dupe_selection(kind="", min_size=1, folders=(), keep=(), prefer="", prefer_in=()):
     out, keep = [], set(keep)
 
     def one_set(g):
@@ -111,7 +111,7 @@ def auto_dupe_selection(kind="", min_size=1, folders=(), keep=()):
         k = next((f["path"] for f in g["files"] if f["path"] in keep), g["keep"])
         out.extend(f["path"] for f in g["files"] if f["path"] not in (k, *staying(g["files"], k)))
 
-    dupe_groups(10**9, 0, kind, min_size, folders, one_set)
+    dupe_groups(10**9, 0, kind, min_size, folders, one_set, prefer, prefer_in)
     return out
 
 

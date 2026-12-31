@@ -103,6 +103,8 @@
     <p id="dupSummary" class="summary"></p>
     <div class="row">
       <label id="dupFilter" class="inline hidden">{{common.type}} <select id="dupKind"><option value="">{{common.all}}</option><option value="image">{{common.images}}</option><option value="video">{{common.videos}}</option><option value="document">{{common.documents}}</option><option value="audio">{{common.audio}}</option><option value="archive">{{common.archives}}</option><option value="other">{{common.other}}</option></select></label>
+      <label id="dupPrefer" class="inline hidden">{{duplicates.keep_label}} <select id="dupRule"><option value="">{{duplicates.suggested}}</option><option value="oldest">{{duplicates.oldest}}</option><option value="newest">{{duplicates.newest}}</option><option value="folder">{{duplicates.from_folder}}</option></select></label>
+      <button id="dupRuleIn" type="button" class="select hidden"></button>
       <button id="dupPlanAuto" class="primary hidden" data-job>{{common.create_plan}}</button>
     </div>
   </div>

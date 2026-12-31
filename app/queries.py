@@ -67,11 +67,25 @@ def last_search():
     return {"min_size": int(get_setting("dupes_min", "1")), "folders": json.loads(get_setting("dupes_folders", "[]"))}
 
 
-def dupe_groups(limit=50, offset=0, kind="", min_size=1, folders=(), each=None):
+PREFER = ("", "oldest", "newest", "folder")
+
+
+def preferred():
+    rule = get_setting("dupes_keep")
+    return {
+        "prefer": rule if rule in PREFER else "",
+        "prefer_in": json.loads(get_setting("dupes_keep_in", "[]")),
+    }
+
+
+def dupe_groups(limit=50, offset=0, kind="", min_size=1, folders=(), each=None, prefer="", prefer_in=()):
     skip = get_setting("dupes_skip", "[]")
     con = db()
     con.create_function("spare", 1, is_spare, deterministic=True)
     con.create_function("inside", 1, inside(folders), deterministic=True)
+    wanted = inside(prefer_in) if prefer == "folder" and prefer_in else lambda path: False
+    con.create_function("wanted", 1, wanted, deterministic=True)
+    shared = "SUM(h IS NULL)" if prefer in ("oldest", "newest") else "SUM(h IS NULL AND (NOT o OR all_o))"
     con.execute("BEGIN")
     kw = "AND size>=?" + (" AND kind=?" if kind else "") + (" AND inside(path)" if folders else "")
     args = (min_size, kind) if kind else (min_size,)
@@ -80,9 +94,9 @@ def dupe_groups(limit=50, offset=0, kind="", min_size=1, folders=(), each=None):
     con.execute(
         f"""CREATE TEMP TABLE sets AS SELECT fhash, size, n, size * (n - MAX(1, (open=0) * homes)) frees FROM
                     (SELECT fhash, MAX(size) size, COUNT(*) n, COUNT(DISTINCT h) homes,
-                            SUM(h IS NULL AND (NOT o OR all_o)) open
+                            CASE WHEN SUM(w) THEN SUM(w AND h IS NULL) ELSE {shared} END open
                      FROM (SELECT *, MIN(o) OVER (PARTITION BY fhash) all_o FROM
-                          (SELECT fhash, size, {home} h, spare(dir) o FROM files
+                          (SELECT fhash, size, {home} h, spare(dir) o, wanted(path) w FROM files
                            WHERE fhash IS NOT NULL AND fhash NOT LIKE 'err:%' {kw}))
                      GROUP BY fhash HAVING n>1)""",
         args,
@@ -114,7 +128,13 @@ def dupe_groups(limit=50, offset=0, kind="", min_size=1, folders=(), each=None):
                 len(f["path"]),
             )
 
-        ranked = sorted(files, key=rank)
+        def first(f):
+            at_home = home_of(f["path"]) is not None
+            if prefer in ("oldest", "newest"):
+                return at_home, f["mtime"] if prefer == "oldest" else -f["mtime"]
+            return (0, at_home) if wanted(f["path"]) else (1, 0)
+
+        ranked = sorted(files, key=lambda f: (first(f), rank(f)))
         keep = ranked[0]["path"]
         stay = staying(ranked, keep)
         (each or out.append)(
