@@ -133,6 +133,33 @@ jobs:
           VERSION: ${{ needs.tests.outputs.release }}
         run: gh release upload "v$VERSION" dist/nas-tidy.exe
 
+  macos:
+    needs: [tests, linux]
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          pipx install "$(grep ^uv requirements-build.txt)"
+          sh build.sh
+          mkdir files
+          mv dist/nas-tidy files/nas-tidy-macos
+      - run: python3 tests/program_check.py files/nas-tidy-macos
+      - name: Update to a made-up newer version
+        run: |
+          sed -i '' 's/".*"/"9999.0.0"/' app/version.py
+          sh build.sh
+          git checkout app/version.py
+          python3 tests/update_check.py files/nas-tidy-macos dist/nas-tidy
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.tests.outputs.release }}
+        run: gh release upload "v$VERSION" files/nas-tidy-macos
+
   image:
     needs: tests
     if: needs.tests.outputs.release
@@ -160,7 +187,7 @@ jobs:
           docker push "$IMAGE:$TAG"
 
   publish:
-    needs: [tests, windows, image]
+    needs: [tests, windows, macos, image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

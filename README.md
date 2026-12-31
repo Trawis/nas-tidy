@@ -44,7 +44,8 @@ Download the program, or the source code for `start.sh`, from the [latest releas
 
 - **Windows:** `nas-tidy.exe` (not signed: **More info → Run anyway**)
 - **Linux:** `chmod +x nas-tidy-linux`, then `./nas-tidy-linux ~/Documents`
-- **macOS, or Python 3.11+:** `sh start.sh ~/Documents`
+- **macOS (Apple silicon):** `chmod +x nas-tidy-macos`, `xattr -d com.apple.quarantine nas-tidy-macos` (not signed), then `./nas-tidy-macos ~/Documents`
+- **Any system with Python 3.11+:** `sh start.sh ~/Documents`
 
 `--add` adds a folder, `--lan` opens it to your network. As a service: [Linux service](docs/linux-service.md)
 
